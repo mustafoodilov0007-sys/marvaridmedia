@@ -444,43 +444,67 @@
       d.items.forEach(function (c) { grid.appendChild(colCard(c)); });
     }).catch(function () { if (my === reqId) renderError(view, "network"); });
   }
+  // 🎯 Kayfiyat chiplari: «Nima ko'raman?» ni bosh sahifaning o'zida bir bosishga keltiradi (savollarsiz natijaga o'tadi)
+  function moodStrip() {
+    var row = h("div", "gchips qchips cpills moodstrip");
+    var go = h("button", "gchip pickgo", "🎯 Nima ko'raman?");
+    go.onclick = function () { haptic(); show("pick"); };
+    row.appendChild(go);
+    [["👨‍👩‍👧", "Oila bilan", { who: "family" }], ["😂", "Kulgi", { mood: "laugh" }], ["🔪", "Hayajon", { mood: "thrill" }],
+     ["💪", "Ilhom", { mood: "inspire" }], ["🌙", "Bir kechaga", { time: "night" }]].forEach(function (o) {
+      var c = h("button", "gchip", o[0] + " " + o[1]);
+      c.onclick = function () { haptic(); show("pick", { sel: o[2] }); };
+      row.appendChild(c);
+    });
+    return row;
+  }
+
+  // 🏠 Bosh sahifa — «Pearl Noir» sahnalashtirishi (8 blokdan oshmaydi):
+  // hero → kayfiyat → davom ettiring/kunning kinosi → TOP → yangi qism → (bitta kontekstli banner) → kolleksiyalar → tavsiya va yangilar → Shorts → Musiqa + TV
   function renderHome(view, data) {
     homeGenres = data.genres || [];
     view.replaceChildren(h("h1", "sr-only", (me.brand || "Marvarid Media") + " — kinolar, seriallar va multfilmlar"), heroView(data.hero || []));
     if (PUB && me.miniapp) view.appendChild(openInTelegram());
-    var pb = premiumBanner(); if (pb) view.appendChild(pb);
-    var ib = installBanner(); if (ib) view.appendChild(ib);
-    var plr = popularListsRail(data.lists); if (plr) view.appendChild(plr);
-    view.appendChild(tvHomeCard());
-    if (data.daily) view.appendChild(dailyCard(data.daily));
+    view.appendChild(moodStrip());
     var any = false;
     var byKey = {};
     (data.rails || []).forEach(function (r) { byKey[r.key] = r; });
     function add(node) { any = true; view.appendChild(node); }
-    // 1-qator: haftaning TOP'i (shu haftadagi ko'rishlar), 2-qator: umumiy davr uchun eng ko'p ko'rilganlar
-    var tp = byKey.top, weekly = data.weekly || [];
-    var topRail = tp && tp.items.length ? rail(Object.assign({}, tp, { title: "Eng ko'p ko'rilgan", items: tp.items.slice(0, 10),
-      cls: "rankrail", wrapItem: rankItem })) : null;
+    var weekly = data.weekly || [];
     var fresh = guest() ? [] : (data.fresh || []);
     ["serial", "cartoon"].forEach(function (c) {                 // 🔴 pastki menyuda: shu bo'limda yangi qism bor
       var bt = document.querySelector('#nav button[data-view="' + c + '"]');
       if (bt) bt.classList.toggle("dotted", fresh.some(function (x) { return x.cat === c; }));
     });
-    if (fresh.length) add(rail({ title: "🆕 Yangi qism chiqdi", items: fresh, cls: "hist freshrail" }));
-    if (weekly.length >= 1) add(topBanner(weekly));
-    if ((data.collections || []).length) add(collectionsRail(data.collections));
-    if (weekly.length >= 3) add(coverflow({ title: "🔥 Haftaning TOP'i", items: weekly, cat: "video", sort: "top" }));
-    var hist = guest() ? localHist : (data.history || []);          // «Davom ettiring» — haftaning TOP'idan keyin
+    // 1) shaxsiy: davom ettiring, kunning kinosi
+    var hist = guest() ? localHist : (data.history || []);
     if (hist.length) add(rail({ title: "🕘 Davom ettiring", items: hist, cls: "hist", wrapItem: function (it) {
       var c = card(it);
       if (it.resume) { var pill = h("span", "resume", "▶ " + it.resume); (c.querySelector(".poster") || c).appendChild(pill); }
       return c;
     } }));
+    if (data.daily) view.appendChild(dailyCard(data.daily));
+    // 2) TOP: haftaning coverflow'i (3+ bo'lsa), aks holda banner va raqamli ro'yxat — ikkalasi birdan emas
+    var tp = byKey.top;
+    var topRail = tp && tp.items.length ? rail(Object.assign({}, tp, { title: "Eng ko'p ko'rilgan", items: tp.items.slice(0, 10),
+      cls: "rankrail", wrapItem: rankItem })) : null;
+    if (weekly.length >= 3) add(coverflow({ title: "🔥 Haftaning TOP'i", items: weekly, cat: "video", sort: "top" }));
+    else if (weekly.length >= 1) add(topBanner(weekly));
+    if (topRail && weekly.length < 3) add(topRail);
+    // 3) yangi qism
+    if (fresh.length) add(rail({ title: "🆕 Yangi qism chiqdi", items: fresh, cls: "hist freshrail" }));
+    // 4) bitta kontekstli banner: Premium bo'lmasa — ilovani o'rnatish (ikkalasi birdan chiqmaydi)
+    var ctx = premiumBanner() || installBanner(); if (ctx) view.appendChild(ctx);
+    // 5) muharrir kolleksiyalari va ommabop ro'yxatlar
+    if ((data.collections || []).length) add(collectionsRail(data.collections));
+    var plr = popularListsRail(data.lists); if (plr) view.appendChild(plr);
+    // 6) tavsiya va yangilar
     if (data.foryou && data.foryou.length) add(rail({ title: "🎯 Siz uchun", items: data.foryou, more: function () { show("foryou"); } }));
     var nw = byKey["new"]; if (nw && nw.items.length) add(rail(nw));
-    if (topRail && weekly.length < 3) add(topRail);
-    (data.extra || []).slice(0, 2).forEach(function (r) { add(rail(r)); });
+    if (topRail && weekly.length >= 3) add(topRail);
+    (data.extra || []).slice(0, 1).forEach(function (r) { add(rail(r)); });
     ["serial", "cartoon"].forEach(function (k) { var r = byKey[k]; if (r && r.items.length) add(rail(r)); });
+    // 7) Shorts
     if (data.shorts && data.shorts.length) {
       var sec = h("section", "section");
       var mb = h("button", "more", ["Hammasi", icon("chev")]);
@@ -491,7 +515,9 @@
       sec.appendChild(list);
       add(sec);
     }
+    // 8) media: musiqa + jonli TV
     var mu = byKey.music; if (mu && mu.items.length) add(rail(mu));
+    view.appendChild(tvHomeCard());
     if (!any) view.appendChild(emptyBox("film", "Hozircha bo'sh", "Kinolar qo'shilishi bilan shu yerda paydo bo'ladi."));
     var heart = h("button", "more", "💝 Bizni qo'llab-quvvatlang");
     heart.onclick = function () { haptic(); show("support"); };

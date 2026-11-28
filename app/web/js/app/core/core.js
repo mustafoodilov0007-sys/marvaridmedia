@@ -74,5 +74,6 @@
   }
   var me = { bot: "", brand: "Marvarid Media", channel: null };
   var NAMES = { movie: "Kino", serial: "Serial", cartoon: "Multfilm", music: "Musiqa", video: "Kino" };
+  var TAGLINE = { movie: "Katta ekran, katta his", serial: "Bir qism — yana bir qism", cartoon: "Butun oila uchun quvonch", music: "Eshiting, ritmga tushing" };
   var PLURAL = { movie: "Kinolar", serial: "Seriallar", cartoon: "Multfilmlar", music: "Musiqalar", video: "Barcha kinolar" };
 

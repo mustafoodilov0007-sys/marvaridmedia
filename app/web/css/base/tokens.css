@@ -38,7 +38,10 @@
   --violet-1: #b48cff; --violet-2: #7b4dff; --blue: #2b59d6;      /* maxsus belgilar (premium turlari) */
 
   --shadow: 0 8px 24px rgba(0, 0, 0, .45);
-  --nav-h: 62px; --r: 14px;
+  --nav-h: 72px; --r: 14px;      /* 72 = suzuvchi dok (60) + pastki bo'shliq (10) + zaxira */
+  /* 🎨 Pearl Noir: har bo'limning mikro-rangi (faqat faol ikonka, dok indikatori va bo'lim nuri uchun) */
+  --sec-home: #f6b73c; --sec-movie: #e4566e; --sec-serial: #4fa3ff; --sec-cartoon: #ff9a3c;
+  --sec-shorts: #f4efe6; --sec-music: #b48cff; --sec-tv: #ff4d47;
 
   /* yozuv o'lchamlari */
   --fs-xs: 11px; --fs-sm: 12px; --fs-base: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 26px; --fs-hero: 34px;
@@ -55,5 +58,7 @@
   --accent: #c98a14;
   --accent-2: #7a4f04; --gold: #7a4f04;       /* yorug' fonda oltin matn quyuqroq (kontrast) */
   --danger-ink: #b3261e;
+  --sec-home: #7a4f04; --sec-movie: #b3243d; --sec-serial: #1f5fc4; --sec-cartoon: #b8620a;
+  --sec-shorts: #1c150c; --sec-music: #6b3fd1; --sec-tv: #c4231d;
   --shadow: 0 8px 24px rgba(40, 28, 10, .12);
 }

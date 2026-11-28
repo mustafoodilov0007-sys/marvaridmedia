@@ -18,6 +18,7 @@ JS = r"""
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) {
     const t = w.currentNode; if (!t.textContent.trim()) continue; const el = t.parentElement; if (!el || seen.has(el)) continue; seen.add(el);
+    if (el.closest('[aria-hidden="true"]')) continue;      // dekorativ (masalan Top 10 konturli raqamlari): yordamchi texnologiyaga ko'rinmaydi, kontur o'zi yuqori kontrastli
     const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue; const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
     let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (op < .5) continue;

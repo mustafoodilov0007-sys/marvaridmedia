@@ -196,6 +196,17 @@ avtomatik yashiriladi va bosh adminlarga xabar boradi. Moderatsiya: saytda (⋯ 
 `requirements.txt` dagi **Pillow** o'rnatilsa (Dockerfile o'zi o'rnatadi), saytdagi posterlar 360/720 px nusxalarda beriladi — sekin internetda tez ochiladi.
 O'rnatilmasa ham hamma narsa ishlaydi (asl rasm beriladi).
 
+## 💎 Dizayn: Pearl Noir (pastki dok)
+
+Pastki menyuda 7 bo'lim saqlangan, endi har biri o'z xarakteriga ega:
+- **Suzuvchi shisha dok**, Shorts markazda (4-o'rin), ko'tarilgan medalyon ko'rinishida. Ro'yxatni pastga aylantirsangiz dok ixchamlashadi (faqat ikonkalar), tepaga aylantirsangiz qaytadi.
+- **Bo'lim mikro-ranglari** (`tokens.css` → `--sec-*`): Bosh — oltin, Kino — malina, Serial — ko'k, Multik — to'q sariq, Shorts — marvarid-oq, Musiqa — binafsha, TV — qizil. Faol ikonka, indikator, bo'lim sarlavhasi shiori va sahifa tepasidagi nur shu rangda bo'ladi. `body[data-sec]` atributi `router.js` da o'rnatiladi.
+- **Faol ikonkaning o'ziga xos harakati** (`motion/motion.css` → `dockIcon`), TV ustida jonli efir nuqtasi. «Harakatni kamaytirish» va Yengil rejimda o'chiriladi.
+- **Kartochka:** poster ustida eng ko'pi 2 ta belgi (Premium > Yangi qism > Qismlar > Sifat > Til > Bepul), sig'magan sifat/til nom ostidagi qatorga tushadi.
+- **Bosh sahifa (8 blokdan oshmaydi):** hero → 🎯 kayfiyat chiplari (bir bosishda «Nima ko'raman?» natijasi) → Davom ettiring + Kunning kinosi → Haftaning TOP'i (coverflow; 3 tadan kam bo'lsa banner + raqamli ro'yxat) → Yangi qism → bitta kontekstli banner (Premium yoki o'rnatish) → Kolleksiyalar → Siz uchun/Yangilar/Serial/Multfilm → Shorts → Musiqa + jonli TV. Maket `ui/pages-motion.js` dagi `renderHome()` da.
+- **Hero (telefon):** chapga tekislangan katta sarlavha, fon poster rangidan yoritiladi (`--hc`). Katta ekran maketi o'zgarmagan.
+- Yangi fayl: `app/web/css/themes/pearl-noir.css` (`_order.txt` oxirida). Yorliqlar: Bosh · Kino · Serial · Shorts · Multik · Musiqa · TV.
+
 ## 🚂 Railway'ga joylash (24/7)
 
 Railway uchun `marvarid_kino_bot_railway` papkasidan foydalaning — unda `.env` yo'q (token GitHub'ga

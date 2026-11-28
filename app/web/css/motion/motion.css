@@ -65,3 +65,11 @@ html.theming, html.theming *, html.theming *::before, html.theming *::after {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ── Pearl Noir: pastki dok. Faol bo'lim ikonkasi o'ziga xos "xarakter" bilan paydo bo'ladi (--dx/--dy/--dr bo'limga qarab) ── */
+@keyframes dockIcon {
+  0% { transform: none; }
+  38% { transform: translate(var(--dx, 0px), var(--dy, -4px)) rotate(var(--dr, 0deg)) scale(1.2); }
+  100% { transform: none; }
+}
+@keyframes dockLive { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: .55; } }

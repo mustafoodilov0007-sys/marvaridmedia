@@ -57,7 +57,7 @@
   var curOpts = {};
   // 🧭 Bo'limlar o'rtasida yo'nalishli o'tish (View Transitions): o'ngdagi bo'limga — sahifa o'ngdan keladi, chapdagiga — chapdan.
   // Brauzer ikkala holatni rasm qilib, kompozitorda suradi (qotmaydi). Qo'llamaydigan brauzerda — oddiy yumshoq paydo bo'lish.
-  var NAV_ORDER = ["home", "movie", "serial", "cartoon", "shorts", "music", "tv"], inVT = false;
+  var NAV_ORDER = ["home", "movie", "serial", "shorts", "cartoon", "music", "tv"], inVT = false;
   function navTo(name) {
     if (name === current) { window.scrollTo({ top: 0, behavior: REDUCE ? "auto" : "smooth" }); return; }
     var a = NAV_ORDER.indexOf(navKey(current)), b = NAV_ORDER.indexOf(navKey(name));
@@ -78,6 +78,7 @@
     leaveShorts();
     if (name !== "login") stopLoginPoll();
     var key = navKey(name);
+    document.body.dataset.sec = key;                 // bo'lim mikro-rangi (--sec) va nuri shu atributga bog'langan
     document.querySelectorAll(".nav button").forEach(function (b) {
       var on = b.dataset.view === key;
       b.classList.toggle("on", on);
@@ -156,6 +157,7 @@
     var page = h("div", "page");
     var count = h("span");
     page.appendChild(h("h1", null, cat === "video" ? "Katalog" : (PLURAL[cat] || "Kinolar")));
+    if (TAGLINE[cat]) page.appendChild(h("p", "sec-tag", TAGLINE[cat]));
     page.appendChild(h("p", "lead", [count]));
 
     var seg = h("div", "seg");

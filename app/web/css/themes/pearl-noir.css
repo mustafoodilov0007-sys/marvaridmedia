@@ -1,0 +1,91 @@
+/* ═════ 💎 Pearl Noir — pastki dok (7 bo'lim), bo'lim mikro-ranglari va atmosfera ═════
+   Rang qiymatlari tokens.css da (--sec-*). Bu fayl faqat joylashuv va holatlarni belgilaydi; harakat (@keyframes) — motion/motion.css da. */
+body { --sec: var(--sec-home); }
+body[data-sec="movie"] { --sec: var(--sec-movie); }
+body[data-sec="serial"] { --sec: var(--sec-serial); }
+body[data-sec="cartoon"] { --sec: var(--sec-cartoon); }
+body[data-sec="shorts"] { --sec: var(--sec-shorts); }
+body[data-sec="music"] { --sec: var(--sec-music); }
+body[data-sec="tv"] { --sec: var(--sec-tv); }
+
+/* bo'lim sarlavhasi ostidagi shior va tepadagi yengil nur */
+.sec-tag { margin: -2px 0 6px; padding: 0; color: var(--sec); font-size: var(--fs-base); font-weight: 600; line-height: 1.35; }
+body:is([data-sec="movie"], [data-sec="serial"], [data-sec="cartoon"], [data-sec="music"]) #view {
+  background: radial-gradient(90% 280px at 50% 0, color-mix(in srgb, var(--sec) 14%, transparent), transparent 72%) no-repeat; }
+
+.dnav button.on::after { background: var(--sec); }
+
+@media (max-width: 899px) {
+  /* suzuvchi shisha dok */
+  .nav { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); height: 60px; padding: 0 4px; border-radius: 24px;
+    border: 1px solid color-mix(in srgb, var(--gold-fill) 24%, transparent);
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .5), inset 0 1px 0 color-mix(in srgb, var(--gold-hi) 16%, transparent);
+    transition: height var(--t2) var(--ease-out); }
+  :root[data-theme="light"] .nav { box-shadow: 0 10px 28px rgba(40, 28, 10, .18), inset 0 1px 0 rgba(255, 255, 255, .8); }
+  body.in-shorts .nav { border-color: rgba(255, 255, 255, .1); }
+  .nav button { position: relative; isolation: isolate; gap: 3px; border-radius: 18px; }
+  .nav button span { max-height: 14px; transition: max-height var(--t2) var(--ease-out), opacity var(--t2); }
+  .nav button.on, .nav button.on svg { color: var(--sec); }
+  .nav button.on span { color: var(--text); }
+  body.in-shorts .nav button.on span { color: #fff; }
+  .nav .navind { top: auto; bottom: 4px; height: 3px; border-radius: 3px; background: var(--sec);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--sec) 70%, transparent); }
+
+  /* Shorts — markazda, ko'tarilgan medalyon */
+  .nav button[data-view="shorts"] svg { width: 26px; height: 26px; margin: -2px 0; translate: 0 -7px; }
+  .nav button[data-view="shorts"]::after { content: ""; position: absolute; z-index: -1; left: 50%; top: -8px; width: 44px; height: 44px;
+    margin-left: -22px; border-radius: 16px; background: linear-gradient(160deg, var(--surface-2), var(--surface));
+    border: 1px solid color-mix(in srgb, var(--sec-shorts) 28%, transparent); box-shadow: 0 8px 20px rgba(0, 0, 0, .4);
+    transition: border-color var(--t2), box-shadow var(--t2); }
+  .nav button[data-view="shorts"].on::after { border-color: var(--sec);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .45), 0 0 16px color-mix(in srgb, var(--sec) 40%, transparent); }
+
+  /* TV — jonli efir nuqtasi */
+  .nav button[data-view="tv"]::after { content: ""; position: absolute; top: 9px; left: calc(50% + 8px); width: 7px; height: 7px;
+    border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); animation: dockLive 1.8s ease-in-out infinite; }
+
+  /* faol ikonka: har bo'limning o'z harakati */
+  .nav button.on svg { animation: dockIcon .5s var(--ease-out) both; }
+  .nav button[data-view="movie"] { --dr: -16deg; --dy: -3px; }
+  .nav button[data-view="serial"] { --dx: 4px; --dy: -2px; }
+  .nav button[data-view="cartoon"] { --dy: -7px; --dr: 12deg; }
+  .nav button[data-view="shorts"] { --dy: -5px; }
+  .nav button[data-view="music"] { --dr: 10deg; --dy: -4px; }
+  .nav button[data-view="tv"] { --dy: -2px; }
+
+  /* ixcham holat: ro'yxatni pastga aylantirganda faqat ikonkalar */
+  .nav.compact { height: 48px; }
+  .nav.compact button { gap: 0; }
+  .nav.compact button span { max-height: 0; opacity: 0; }
+  .nav.compact button[data-view="shorts"] svg { translate: 0 -3px; }
+  .nav.compact button[data-view="shorts"]::after { top: -5px; }
+  .nav.compact .navind { bottom: 3px; }
+
+  /* bolalar rejimida Shorts va Musiqa yashirin: 5 ta ustun */
+  .kids .nav { grid-template-columns: repeat(5, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav button.on svg, .nav button[data-view="tv"]::after { animation: none; }
+}
+html.lite .nav button.on svg, html.lite .nav button[data-view="tv"]::after { animation: none; }
+html.lite .nav { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ───── 🎬 Hero: chapga tekislangan, poster rangidan yoritilgan (telefon). Katta ekranda mavjud maket saqlanadi ───── */
+.hero .slide::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(90% 55% at 12% 100%, hsl(var(--hc, 38) 72% 46% / .30), transparent 72%); mix-blend-mode: screen; }
+.hero .slide .hero-body { z-index: 2; }
+@media (max-width: 899px) {
+  .hero-body { text-align: left; padding: 0 20px; }
+  .hero-title { font-size: clamp(30px, 9.6vw, 46px); line-height: 1.04; -webkit-line-clamp: 2; }
+  .hero .badges, .hero .rbadges { justify-content: flex-start; }
+  .hero .sub { padding: 0; }
+}
+
+/* ───── 🎯 Kayfiyat chiplari (bosh sahifa) ───── */
+.moodstrip { margin: 14px 0 4px; padding: 2px 16px 4px; scroll-padding-inline: 16px; }
+.moodstrip .gchip { flex: none; white-space: nowrap; }
+.moodstrip .pickgo { background: var(--grad); color: var(--on-grad); border-color: transparent; font-weight: 800; }
+@media (min-width: 900px) { .moodstrip { padding-left: var(--pad); padding-right: var(--pad); scroll-padding-inline: var(--pad); } }

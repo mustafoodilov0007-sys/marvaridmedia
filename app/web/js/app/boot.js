@@ -6,9 +6,11 @@
     var d = y - lastScrollY;                       // pastga aylantirganda sarlavha yashirinadi, tepaga — paydo bo'ladi (faqat telefonda)
     if (Math.abs(d) > 6) {
       top.classList.toggle("hide", d > 0 && y > 120 && !sheetOpen && current !== "shorts" && window.innerWidth < 900);
+      var dock = $("nav");                          // pastga aylantirganda dok ixchamlashadi (faqat ikonkalar), tepaga — to'liq qaytadi
+      if (dock) dock.classList.toggle("compact", d > 0 && y > 160 && !sheetOpen && current !== "shorts" && window.innerWidth < 900);
       lastScrollY = y;
     }
-    if (y < 8) top.classList.remove("hide");
+    if (y < 8) { top.classList.remove("hide"); var dk = $("nav"); if (dk) dk.classList.remove("compact"); }
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   $("bSearch").appendChild(icon("search"));
@@ -20,7 +22,7 @@
   $("bSearch").onclick = function () { haptic(); if (window.innerWidth >= 900) openQuickSearch(); else show("search"); };
   $("bChannel").appendChild(icon("send"));
   $("bChannel").onclick = function () { haptic(); if (me.channel) openLink(me.channel); };
-  var NAV = { home: ["home", "Asosiy"], movie: ["film", "Kinolar"], serial: ["tv", "Serial"], cartoon: ["smile", "Multfilm"],
+  var NAV = { home: ["home", "Bosh"], movie: ["film", "Kino"], serial: ["tv", "Serial"], cartoon: ["smile", "Multik"],
               shorts: ["clap", "Shorts"], music: ["music", "Musiqa"], tv: ["live", "TV"] };
   document.querySelectorAll(".nav button").forEach(function (b) {
     var n = NAV[b.dataset.view];

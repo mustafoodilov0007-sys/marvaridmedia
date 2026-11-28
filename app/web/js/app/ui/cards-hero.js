@@ -54,16 +54,20 @@
     var main = h("button", "cmain");
     main.type = "button";
     var p = posterNode(it);
-    if (it.newparts) p.appendChild(h("span", "tag l newpart", "🆕 +" + it.newparts + " qism"));
-    else if (it.parts > 1) p.appendChild(h("span", "tag l", partsText(it)));
-    if (it.premium) p.appendChild(h("span", "tag r", "PREMIUM"));
-    else if (it.free && it.cat !== "music") p.appendChild(h("span", "tag r free", "BEPUL"));
-    var qlt = topQuality(it), lc = langCode(it);
-    if (qlt) p.appendChild(h("span", "tag bl q-" + qlt.toLowerCase(), qlt));     // sifatga qarab rang (4K oltin, 1080p ko'k ...)
-    if (lc) p.appendChild(h("span", "tag br l-" + lc.toLowerCase(), lc));          // tilga qarab rang (UZ yashil, RU qizil-ko'k, EN binafsha)
+    // 🏷 Poster ustida eng ko'pi bilan 2 ta belgi: Premium > Yangi qism > Qismlar > Sifat > Til > Bepul. Sig'magani nom ostidagi qatorga tushadi.
+    var qlt = topQuality(it), lc = langCode(it), tags = [];
+    if (it.premium) tags.push({ n: 0, c: "tag r", t: "PREMIUM" });
+    if (it.newparts) tags.push({ n: 1, c: "tag l newpart", t: "🆕 +" + it.newparts + " qism" });
+    else if (it.parts > 1) tags.push({ n: 2, c: "tag l", t: partsText(it) });
+    if (qlt) tags.push({ n: 3, c: "tag bl q-" + qlt.toLowerCase(), t: qlt });      // sifatga qarab rang (4K oltin, 1080p ko'k ...)
+    if (lc) tags.push({ n: 4, c: "tag br l-" + lc.toLowerCase(), t: lc });         // tilga qarab rang (UZ yashil, EN binafsha)
+    if (!it.premium && it.free && it.cat !== "music") tags.push({ n: 5, c: "tag r free", t: "BEPUL" });
+    tags.sort(function (a, b) { return a.n - b.n; });
+    tags.slice(0, 2).forEach(function (g) { p.appendChild(h("span", g.c, g.t)); });
+    var spill = tags.slice(2).filter(function (g) { return g.n === 3 || g.n === 4; }).map(function (g) { return g.t; });
     main.appendChild(p);
     main.appendChild(h("div", "t", it.title));
-    main.appendChild(h("div", "m", shortMeta(it)));
+    main.appendChild(h("div", "m", shortMeta(it) + (spill.length ? " · " + spill.join(" ") : "")));
     b.appendChild(main);
     b._item = it;
     b.dataset.id = it.id;

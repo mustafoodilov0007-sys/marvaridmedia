@@ -24,3 +24,4 @@ themes/premium-type.css
 responsive/wide.css
 pages/pages-polish.css
 themes/polish.css
+themes/pearl-noir.css

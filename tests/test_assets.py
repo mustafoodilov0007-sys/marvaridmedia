@@ -84,7 +84,7 @@ class DesignRuleTests(unittest.TestCase):
 
     def test_motion_in_one_file(self):
         """@keyframes faqat ruxsat etilganlar: yuklanish, spinner, progress, ekvalayzer, kirish animatsiyasi, kino oynasi."""
-        allowed = {"skPulse", "spin", "ptrSpin", "eq", "epSk", "hprogT", "vin"}
+        allowed = {"skPulse", "spin", "ptrSpin", "eq", "epSk", "hprogT", "vin", "dockIcon", "dockLive"}
         names = set()
         for f in self._files():
             names |= set(re.findall(r"@keyframes\s+([\w-]+)", _strip(f.read_text(encoding="utf-8"))))
