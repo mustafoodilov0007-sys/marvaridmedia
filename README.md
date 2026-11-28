@@ -46,6 +46,7 @@ Barcha sozlamalar **`.env`** faylida allaqachon yozilgan: token, adminlar
 |---|---|
 | 🌐 **Sayt** | Bot ichida ochiladigan sayt: 🎬 Kinolar, 🧸 Multfilmlar, 🎵 Musiqalar bo'limlari, qidiruv, Yangi/Top. Tanlansa — bot chatga yuboradi |
 | 🔢 **Kod bo'yicha** | Kino kodini yuborsa — kino darhol keladi |
+| 🎞 **Kino yilingiz** | `/yil` — shu yilda nechta kino ko'rgani, sevimli janrlari, 3 ta posteri va «unvoni» bilan Stories formatidagi kartochka. Do'stlarga ulashish tugmasi referal havola bilan keladi (do'sti kirsa, ikkalasiga Premium sovg'a) |
 | 🔎 **Nom bo'yicha** | `1. 2. 3. …` ro'yxat chiqadi, pastda **raqamli tugmalar** — raqam bosilsa o'sha kino keladi |
 | 🔤 Aqlli qidiruv | Lotin/kirill, `o'`/`oʻ`, katta-kichik harf farqi yo'q; xato yozilsa ham («avatr») topadi |
 | 📺 Seriallar | Qismlar ro'yxati (poster bilan), kino ostida `⬅️ 1-qism · 📋 Qismlar · 3-qism ➡️` |
@@ -357,3 +358,10 @@ Server ularni `/assets/app.css`, `/assets/app.js`, `/assets/i18n.js` sifatida bi
 - Zaxira: har 24 soatda baza **siqilgan (`.db.gz`)** holda bosh adminlarga yuboriladi va serverda `data/backups/` ichida oxirgi 7 nusxa saqlanadi. Tiklash: admin panel → Zaxira → tiklash, `.gz` faylni o'zini yuboring.
 - To'lovlar: Telegram to'lov raqami (`charge_id`) bazada **UNIQUE** — takroriy yetkazilgan to'lov Premiumni ikki marta bermaydi. Eski bazadagi takrorlar o'chirilmaydi, ularning raqamiga `#dup` qo'shiladi.
 - Kutilmagan xato bo'lsa, bosh adminlarga qisqa ogohlantirish keladi (15 daqiqada bir marta).
+
+## Frontend tuzilmasi va dizayn qoidalari
+- **CSS/JS bo'laklari** `app/web/css/` va `app/web/js/app/` da mazmun bo'yicha papkalarda (`base/`, `components/`, `pages/`, `responsive/`, `themes/`, `motion/`; JS: `core/`, `ui/`, `pages/`, `features/`). Yig'ish tartibi **faqat `_order.txt`** da (fayl nomidagi raqamlarga tayanilmaydi). Yangi fayl qo'shsangiz — shu ro'yxatga ham yozing (`tests/test_assets.py` tekshiradi).
+- **Yig'ish** `app/static.py`: bo'laklar birlashtiriladi, CSS yengil siqiladi (~220 KB → ~165 KB), versiya = mazmun xeshi (`?v=`).
+- **Rang va shrift** faqat `css/base/tokens.css` da: bitta oltin (`--gold-fill`, matn uchun `--gold`), bitta qizil (`--danger`, matn uchun `--danger-ink`). Boshqa fayllarda `#hex` yozilmaydi. Shrift: Inter; Cinzel faqat logo (`--font-logo`).
+- **Harakat** faqat `css/motion/motion.css` da. Qoldirilgan: sahifa/kino oynasi o'tishi (JS), karta bosilishi/hover, yuklanish (skelet, spinner, kirish animatsiyasi), karusel progressi, ekvalayzer. Yangi `@keyframes` qo'shishdan oldin `tests/test_assets.py` dagi ro'yxatni ko'ring.
+- **Skrinshot va dizayn testlari:** `python -m tests.shots papka` (qorong'i/yorug' × telefon/kompyuter), `python -m tests.shots_diff eski yangi` (o'zgargan piksellar), `python -m tests.contrast light` (WCAG kontrast), `pytest tests/test_visual.py` (Playwright: JS xatosi, siljish, shrift, kontrast, animatsiya, tugma nomlari; Chromium yo'q bo'lsa o'tkazib yuboriladi).

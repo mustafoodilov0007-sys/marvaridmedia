@@ -25,6 +25,7 @@ USER_COMMANDS = [
     {"command": "sorovlar", "description": "🗳 Eng ko'p so'ralgan kinolar — ovoz bering"},
     {"command": "til", "description": "🌐 Til / Язык / Language"},
     {"command": "kuzatish", "description": "🔔 Yangi kinolardan xabardor bo'lish"},
+    {"command": "yil", "description": "🎞 Kino yilingiz — shaxsiy kartochka"},
     {"command": "taklif", "description": "🤝 Do'st taklif qilib Premium olish"},
     {"command": "donat", "description": "💝 Loyihani qo'llab-quvvatlash"},
     {"command": "help", "description": "ℹ️ Yordam"},

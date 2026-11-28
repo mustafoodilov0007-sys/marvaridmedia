@@ -1,0 +1,26 @@
+# CSS yig'ish tartibi (kaskad shu tartibga bog'liq): yuqoridagi pastdagini yozmaydi, pastdagi yuqoridagini bekor qila oladi.
+base/tokens.css
+base/fonts.css
+base/base-header.css
+pages/home.css
+pages/shorts.css
+components/sheet.css
+responsive/desktop.css
+components/premium-comments.css
+themes/v2-visual-system.css
+base/typography-motion.css
+components/cover-flow-overlay.css
+components/filters.css
+components/cast.css
+components/gestures.css
+base/performance-lite.css
+components/quicksearch.css
+components/yearcard.css
+components/trailer.css
+pages/tv.css
+responsive/devices.css
+motion/motion.css
+themes/premium-type.css
+responsive/wide.css
+pages/pages-polish.css
+themes/polish.css

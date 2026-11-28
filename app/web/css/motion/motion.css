@@ -1,0 +1,67 @@
+/* ═════ 🎬 Harakat tizimi — hamma animatsiya va o'tishlar FAQAT shu yerda ═════
+   Qoida: faqat opacity/transform; qisqa (.12–.4 s); tokenlardagi egri chiziq (--ease-out, --t1..t3); sakrash/prujina/doimiy bezak yo'q.
+   Qoldirilgan: sahifa va kino oynasi o'tishi (JS Web Animations), kartaga bosish/hover, yuklanish (skelet, spinner, kirish animatsiyasi),
+   karusel progressi, musiqa ekvalayzeri. Qolgan hammasi olib tashlangan (arzon telefonlarda yengil bo'lishi uchun). */
+
+/* ── kartalar: bosilganda ozgina kichrayadi ── */
+.grid .card .poster, .rail .card .poster { transition: transform var(--t2) var(--ease-out), box-shadow var(--t2) var(--ease-out); }
+.rail .card:active .poster, .grid .card:active .poster { transform: scale(.97); transition-duration: .12s; }
+.card.leaving { pointer-events: none; }
+.poster .ph { position: relative; overflow: hidden; }
+.poster img { transition: opacity .4s ease; }               /* rasm xiradan aniqqa yumshoq o'tadi */
+.pop svg { transform-origin: 50% 60%; }
+.pop.on { color: var(--gold); }
+
+/* ── pastki menyu va siljuvchi tabletkalar ── */
+.nav .navind { position: absolute; top: 0; left: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--grad); pointer-events: none;
+  transition: transform var(--t2) var(--ease-out), opacity var(--t1); will-change: transform; }
+.nav .navind.first { transition: none; }
+.nav.hasind button.on::before { display: none; }
+.pillbar { position: relative; isolation: isolate; }
+.pillbar .slidepill { position: absolute; left: 0; top: 0; z-index: -1; border-radius: 10px; background: var(--grad); opacity: 0; pointer-events: none;
+  transition: transform var(--t2) var(--ease-out), width var(--t2) var(--ease-out), height var(--t1), opacity var(--t1); will-change: transform; }
+.pillbar .slidepill.first { transition: none; }
+.pillbar.seg > button.on, .pillbar.tb-tabs > .tb-tab.on { background: transparent; }
+.pillbar.tb-tabs .slidepill { background: var(--text); border-radius: 12px; }
+.pillbar.tb-tabs > .tb-tab { transition: color .25s; }
+
+/* ── tema almashganda ranglar yumshoq o'tadi ── */
+html.theming, html.theming *, html.theming *::before, html.theming *::after {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease, fill .35s ease, stroke .35s ease !important; }
+
+/* ── bildirishnoma (toast) ── */
+.toast { transform: translate(-50%, 12px); transition: opacity var(--t1) ease, transform var(--t1) var(--ease-out); overflow: hidden; }
+.toast.on { transform: translate(-50%, 0); transition: opacity var(--t1) ease, transform var(--t2) var(--ease-out); }
+
+/* ── kino oynasi: kartadan uchib o'tuvchi poster (JS) va qorayish qatlami ── */
+.flyp { position: fixed; z-index: 60; background-size: cover; background-position: center top; pointer-events: none; box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  will-change: transform; transform-origin: 0 0; backface-visibility: hidden; }
+.sheet-top .sdim { position: absolute; inset: 0; z-index: 1; background: #000; opacity: 0; pointer-events: none; will-change: opacity; }
+.sheet-top .bg { transition: opacity .26s ease-out; }
+.slide.on::before { opacity: .7; }
+
+/* ── yuklanish: skelet pulsatsiyasi (fon siljishi o'rniga — GPU'ni yormaydi) ── */
+@keyframes skPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.sk, .cm-skel i { background: var(--surface-2); animation: skPulse 1.6s ease-in-out infinite; }
+
+/* ── progresslar: kenglik (layout) emas — transform bilan to'ladi ── */
+@keyframes hprogT { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.dot i { width: 100%; transform: scaleX(0); transform-origin: left center; }
+.dot.on i { animation: hprogT var(--hd, 6.5s) linear forwards; }
+.hero.offscreen .dot.on i, .hero.paused .dot.on i { animation-play-state: paused; }   /* ekrandan tashqarida yoki ustiga borilganda to'xtaydi */
+.sprog i { width: 100%; transform: scaleX(0); transform-origin: left center; will-change: transform; }
+
+/* ── telefon: ochilish/yopilish JS bilan; xira fon (backdrop-filter) yo'q — Android WebView'da aylantirishni qotiradi ── */
+@media (max-width: 899px) {
+  .sheet, .sheet.on { transition: none !important; opacity: 1; }
+  body.sheet-cover #view, body.sheet-cover .top, body.sheet-cover .nav, body.sheet-cover .hero { visibility: hidden; }   /* orqadagi qatlam chizilmaydi */
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .top.solid { background: color-mix(in srgb, var(--bg) 96%, transparent); }
+  .hero .btn.soft, .hero .btn.sq { background: rgba(16, 14, 18, .58); }
+  .toast { background: color-mix(in srgb, var(--surface) 97%, transparent); }
+}
+
+/* ── «Harakatni kamaytirish» yoqilgan bo'lsa ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

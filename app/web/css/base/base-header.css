@@ -1,0 +1,44 @@
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { -webkit-font-smoothing: antialiased; margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden;
+    font: 15px/1.4 var(--font); }
+  body { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); transition: background .25s; touch-action: manipulation; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  svg { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ───── header ───── */
+  .top { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; gap: 7px;
+    padding: 12px 16px; transition: background .25s, box-shadow .25s; }
+  .top.solid { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px); box-shadow: 0 1px 0 var(--line); }
+  .logo { display: flex; align-items: center; gap: 9px; margin-right: auto; min-width: 0; }
+  .emblem { width: 42px; height: 42px; flex: none; filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--gold-fill) 35%, transparent)); }
+  .emblem svg { width: 100%; height: 100%; display: block; }
+  .word { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .word .w1 { font: 700 18px/1 var(--font-logo); letter-spacing: 1.4px; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; max-width: 100%;
+    background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold-fill) 40%, var(--gold-lo) 75%, var(--gold-fill) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+  .word .w2 { display: flex; align-items: center; gap: 5px; font: 600 9.5px/1 var(--font-logo);
+    letter-spacing: 3.4px; margin-top: 4px; color: var(--gold-fill); }
+  .word .w2::before, .word .w2::after { content: ""; width: 12px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-fill)); }
+  .word .w2::after { transform: scaleX(-1); }
+  :root[data-theme="light"] .top.solid .word .w1 { background-image: linear-gradient(180deg, var(--gold-lo) 0%, var(--gold) 100%);
+    filter: none; }
+  :root[data-theme="light"] .top.solid .word .w2 { color: var(--gold); }
+  .ibtn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none;
+    background: rgba(18, 16, 20, .55); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.08); transition: transform .15s; }
+  .top.solid .ibtn { background: var(--surface); color: var(--text); border-color: var(--line); }
+  .ibtn.gold { color: var(--gold); }
+  .top.solid .ibtn.gold { color: var(--gold); }
+  :root[data-theme="light"] .top.solid .ibtn.gold { color: var(--gold); }
+  @media (max-width: 520px) { .top.adm #bTheme { display: none; } }  /* admin: joy yetishi uchun (mavzu profilda ham bor) */
+  .ibtn:active { transform: scale(.92); }
+  .ibtn svg { width: 20px; height: 20px; }
+  .avatar { width: 40px; height: 40px; border-radius: 12px; flex: none; overflow: hidden; display: grid;
+    place-items: center; background: var(--grad); color: var(--on-grad); font-weight: 800; font-size: 15px; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+

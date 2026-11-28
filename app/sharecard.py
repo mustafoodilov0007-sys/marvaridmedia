@@ -214,3 +214,122 @@ def render_review(poster: Optional[bytes], title: str, body: str, author: str, l
     out = io.BytesIO()
     bg.save(out, "JPEG", quality=88, optimize=True, progressive=True)
     return out.getvalue()
+
+
+# ───────── 🎞 «Kino yilingiz» (Stories formati, 1080×1920) ─────────
+
+def _clean(text: str) -> str:
+    """Shriftda bo'lmagan emoji va maxsus belgilarni olib tashlaydi (kartochkada kvadratcha chiqmasin)."""
+    import unicodedata
+    out = "".join(ch for ch in (text or "") if ord(ch) < 0x10000 and unicodedata.category(ch) not in ("So", "Cs", "Cf", "Mn"))
+    return " ".join(out.split())
+
+
+def _center(d, y: int, text: str, font, fill, width: int = 1080) -> int:
+    w = d.textlength(text, font=font)
+    d.text(((width - w) / 2, y), text, font=font, fill=fill)
+    return y
+
+
+def _pill_row(d, y: int, labels, font, fill_bg, fill_txt, outline=None, width: int = 1080, pad: int = 34, h: int = 76, gap: int = 18) -> None:
+    widths = [round(d.textlength(t, font=font)) + pad * 2 for t in labels]
+    x = (width - (sum(widths) + gap * (len(widths) - 1))) // 2
+    for t, w in zip(labels, widths):
+        d.rounded_rectangle((x, y, x + w, y + h), h // 2, fill=fill_bg, outline=outline, width=2 if outline else 0)
+        d.text((x + pad, y + (h - font.size) // 2 - 4), t, font=font, fill=fill_txt)
+        x += w + gap
+
+
+def render_wrapped(name: str, year: int, watched: int, hours: float, likes: int, genre_names, persona: str,
+                   posters, brand: str = "Marvarid Media", handle: str = "") -> Optional[bytes]:
+    """🎞 Foydalanuvchining yillik kartochkasi: ko'rilgan kinolar soni, soat, sevimli janrlar, 3 ta poster va «unvon».
+    Pillow bo'lmasa — None (bot oddiy matn yuboradi)."""
+    if not available():
+        return None
+    W2, H2 = 1080, 1920
+    imgs = []
+    for raw in list(posters or [])[:3]:
+        try:
+            imgs.append(Image.open(io.BytesIO(raw)).convert("RGB"))
+        except Exception:  # noqa: BLE001 — buzuq poster tashlab ketiladi
+            continue
+    # 1) fon: birinchi posterning xira nusxasi + oltin yorug'lik
+    if imgs:
+        bg = _cover(imgs[0], W2, H2).filter(ImageFilter.GaussianBlur(46))
+        bg = Image.blend(bg, Image.new("RGB", (W2, H2), (8, 7, 10)), 0.74)
+    else:
+        bg = Image.new("RGB", (W2, H2), (14, 12, 18))
+    glow = Image.new("RGB", (W2, H2), (150, 110, 40))
+    gm = Image.linear_gradient("L").resize((W2, H2)).point(lambda v: int(max(0, 150 - v * 0.9)))
+    bg = Image.composite(glow, bg, gm.point(lambda v: int(v * 0.35)))
+    d = ImageDraw.Draw(bg)
+    f_brand, f_year = _font("inter-semibold.otf", 30), _font("interdisplay-bold.otf", 84)
+    f_name, f_med = _font("inter-medium.otf", 44), _font("inter-medium.otf", 40)
+    # 2) sarlavha
+    _center(d, 96, brand.upper(), f_brand, GOLD)
+    _center(d, 150, f"{year} · KINO YILINGIZ", _font("interdisplay-bold.otf", 70), (250, 246, 238))
+    nm = _clean(name)[:26] or "Do'st"
+    _center(d, 250, nm, f_name, (214, 206, 192))
+    # 3) posterlar qatori
+    y = 360
+    if imgs:
+        pw, ph, gap = 300, 450, 36
+        total = len(imgs) * pw + (len(imgs) - 1) * gap
+        x = (W2 - total) // 2
+        for i, im in enumerate(imgs):
+            top = y + (24 if len(imgs) == 3 and i != 1 else 0)          # o'rtadagi poster biroz balandroq
+            sh = Image.new("L", (W2, H2), 0)
+            ImageDraw.Draw(sh).rounded_rectangle((x + 6, top + 18, x + pw + 6, top + ph + 18), 28, fill=170)
+            sh = sh.filter(ImageFilter.GaussianBlur(20))
+            bg = Image.composite(Image.new("RGB", (W2, H2), (0, 0, 0)), bg, sh)
+            m = Image.new("L", (pw, ph), 0)
+            ImageDraw.Draw(m).rounded_rectangle((0, 0, pw, ph), 26, fill=255)
+            bg.paste(_cover(im, pw, ph), (x, top), m)
+            d = ImageDraw.Draw(bg)
+            d.rounded_rectangle((x, top, x + pw, top + ph), 26, outline=(90, 80, 66), width=2)
+            x += pw + gap
+        y += ph + 70
+    else:
+        y += 230                                                      # posterlar yo'q — tarkib sahifa o'rtasiga tushadi
+    # 4) katta raqam
+    num = str(max(0, int(watched)))
+    size = 260
+    while size > 140 and d.textlength(num, font=_font("interdisplay-bold.otf", size)) > 820:
+        size -= 20
+    _center(d, y, num, _font("interdisplay-bold.otf", size), GOLD)
+    y += size + 14
+    _center(d, y, "ta kino ko'rdingiz", _font("inter-semibold.otf", 52), (250, 246, 238))
+    y += 100
+    # 5) soat va 👍 «tabletkalari»
+    facts = []
+    if hours and hours > 0:
+        facts.append(f"{hours:g} soat tomosha")
+    if likes and likes > 0:
+        facts.append(f"{likes} ta yoqtirgan")
+    if facts:
+        _pill_row(d, y, facts, _font("inter-semibold.otf", 34), (26, 23, 30), (250, 246, 238), outline=(110, 102, 92))
+        y += 110
+    # 6) sevimli janrlar
+    names = [_clean(g) for g in (genre_names or []) if _clean(g)][:3]
+    if names:
+        _center(d, y, "Sevimli janrlaringiz", f_med, (170, 162, 150))
+        y += 64
+        _pill_row(d, y, names, _font("inter-semibold.otf", 36), (233, 196, 106), (29, 20, 5))
+        y += 120
+    # 7) unvon
+    if persona:
+        _center(d, y, "Siz —", f_med, (170, 162, 150))
+        y += 58
+        pf, ps = None, 72
+        while ps > 44:
+            pf = _font("interdisplay-bold.otf", ps)
+            if d.textlength(_clean(persona), font=pf) <= 900:
+                break
+            ps -= 4
+        _center(d, y, _clean(persona), pf or _font("interdisplay-bold.otf", 44), GOLD)
+    # 8) pastki yozuv
+    foot = ("@" + handle.lstrip("@") + " · ") if handle else ""
+    _center(d, H2 - 120, foot + "Sizniki qanday? /yil", _font("inter-semibold.otf", 32), (214, 206, 192))
+    out = io.BytesIO()
+    bg.save(out, "JPEG", quality=88, optimize=True, progressive=True)
+    return out.getvalue()

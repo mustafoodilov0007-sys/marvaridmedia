@@ -26,6 +26,7 @@ from typing import Optional
 from . import genres, keyboards, seo
 from .core import App, Ctx, router, start_payload
 from .database import CATEGORIES
+from .static import ASSETS as _ASSETS, web_asset
 from .telegram import Forbidden, TelegramError
 from datetime import datetime
 from .utils import TZ, normalize, truncate
@@ -1898,30 +1899,7 @@ def _trim_cache(folder: Path) -> None:
 _gz_cache: dict = {}
 
 
-# 📦 Sayt fayllari bo'laklarga ajratilgan: css/*.css va js/app/*.js tartib bo'yicha birlashtirilib beriladi
-# (bo'laklar bitta IIFE ichida — umumiy o'zgaruvchilar saqlanadi). Versiya (?v=) — mazmun xeshi: o'zgarsa brauzer yangisini oladi.
-_ASSETS = {
-    "app.css": ("css", "*.css", "text/css; charset=utf-8"),
-    "app.js": ("js/app", "*.js", "text/javascript; charset=utf-8"),
-    "i18n.js": ("js", "i18n.js", "text/javascript; charset=utf-8"),
-}
-_asset_cache: dict = {}
-
-
-def web_asset(name: str):
-    """(bayt, mazmun turi, versiya) yoki None. Fayllar o'zgarsa (mtime) avtomatik qayta yig'iladi."""
-    spec = _ASSETS.get(name)
-    if not spec:
-        return None
-    files = sorted((WEB_DIR / spec[0]).glob(spec[1]))
-    key = tuple((f.name, f.stat().st_mtime_ns) for f in files)
-    hit = _asset_cache.get(name)
-    if hit and hit[0] == key:
-        return hit[1]
-    body = "\n".join(f.read_text(encoding="utf-8") for f in files).encode("utf-8")
-    res = (body, spec[2], hashlib.sha1(body).hexdigest()[:10])
-    _asset_cache[name] = (key, res)
-    return res
+# 📦 Sayt fayllarini yig'ish (CSS/JS bo'laklari, tartib, siqish, versiya) — app/static.py
 
 
 def _gzip_cached(body: bytes) -> bytes:

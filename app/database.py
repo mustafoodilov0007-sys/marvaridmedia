@@ -687,6 +687,16 @@ class Database:
                 "comments": self.val("SELECT COUNT(*) FROM comments WHERE user_id=? AND status='ok'", (uid,)),
                 "referrals": self.referral_count(uid)}
 
+    def wrapped(self, uid: int, since: int) -> dict:
+        """🎞 «Kino yilingiz» kartochkasi uchun: user_stats + shu yildagi 3 ta eng yaxshi kino (avval 👍 berilganlar, keyin oxirgi ko'rilganlar)."""
+        st = self.user_stats(uid, since)
+        rows = self.q("SELECT m.id, m.title FROM history h JOIN movies m ON m.id=h.movie_id"
+                      " LEFT JOIN ratings r ON r.user_id=h.user_id AND r.movie_id=h.movie_id"
+                      " WHERE h.user_id=? AND h.at>=? AND m.category<>'music' AND (m.poster_id IS NOT NULL OR m.tposter<>'')"
+                      " AND COALESCE(r.value,0)>=0 ORDER BY COALESCE(r.value,0) DESC, h.at DESC LIMIT 3", (uid, since))
+        st["top"] = [{"id": r["id"], "title": r["title"]} for r in rows]
+        return st
+
     def top_referrers(self, since: int, until: int, limit: int = 10) -> List[sqlite3.Row]:
         """Oylik musobaqa: [since, until) oralig'ida eng ko'p do'st taklif qilganlar (bir xil sonda — avval boshlaganlar)."""
         return self.q("SELECT r.ref_by AS uid, COUNT(*) AS n, MIN(r.joined_at) AS first_at, u.first_name, u.username FROM users r"
