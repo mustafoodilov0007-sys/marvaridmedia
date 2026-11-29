@@ -229,7 +229,7 @@
   }
   function flyCleanup() {
     if (flyEl) { flyEl.remove(); flyEl = null; }
-    var sh = $("sheet"), bgx = sh.querySelector(".sheet-top .bg"), tp = sh.querySelector(".sheet-main .poster");
+    var sh = $("sheet"), bgx = sh.querySelector(".mp-hero .bg"), tp = sh.querySelector(".mp-poster .poster");
     if (bgx) bgx.style.opacity = "";
     if (tp) tp.style.visibility = "";
     if (flySrc) flySrc.style.visibility = "";
@@ -300,137 +300,17 @@
     } else build();
     function build() {
     if (!sheetOpen) return;                 // ochilish to'xtatilgan (tez yopildi)
-    var bg = h("div", "bg" + (it.poster ? "" : " ph"));
-    if (it.poster) bg.style.backgroundImage = "url('" + posterUrl(it, innerWidth < 900 ? 720 : 360) + "')";
-    var wide = !mobile;          // kompyuter: kino sahifasi butun oynani egallaydi (yangi sahifa kabi), telefonda — avvalgidek
+    var wide = !mobile;          // kompyuterda ikki ustunli maket, telefonda bitta ustun — ikkalasi ham butun ekranli sahifa
     var closeBtn = h("button", "ibtn close", [icon("x"), h("span", "cback", [icon("chev"), "Orqaga"])]);
     closeBtn.setAttribute("aria-label", "Yopish");
     closeBtn.onclick = function () { closeSheet(); };
-    var chips = h("div", "chips");
-    (it.genres || []).forEach(function (g) { chips.appendChild(h("span", "chip g", gname(g))); });
-    if (it.premium) chips.appendChild(h("span", "chip gold", "PREMIUM"));
-    var metaBits = [NAMES[it.cat] || "Kino"];
-    if (it.year) metaBits.push(yr(it));
-    if (fmtDur(it.duration)) metaBits.push(fmtDur(it.duration));
-    if (it.country) metaBits.push(it.country);
-    var metaLine = h("div", "smeta", [it.age ? h("span", "agebox", it.age + "+") : null, h("span", null, metaBits.join(" · "))]);
-    var stats = h("div", "stats");
-    if (it.views > 0) stats.appendChild(h("span", null, fmt(it.views) + " ko'rilgan"));
-    var sc = score(it);
-    if (sc !== null) stats.appendChild(h("span", null, sc + "% yoqdi"));
-    if (it.added) stats.appendChild(h("span", null, fmtDate(it.added) + " qo'shilgan"));
-    var desc = null;
-    if (it.desc) {
-      desc = h("div", "descbox");
-      var p = h("p", "desc" + (it.desc.length > 220 ? " clamp" : ""), it.desc);
-      desc.appendChild(p);
-      if (it.desc.length > 220) {
-        var tgl = h("button", "more", "Ko'proq");
-        tgl.onclick = function () { var c = p.classList.toggle("clamp"); tgl.textContent = c ? "Ko'proq" : "Kamroq"; };
-        desc.appendChild(tgl);
-      }
-    }
-    // «Tafsilotlar» yorlig'i uchun ma'lumotlar qatori
-    function drow(label, value) { return value ? h("div", "drow", [h("span", null, label), h("b", null, String(value))]) : null; }
-    var details = h("div", "sdetails", [
-      drow("Turi", NAMES[it.cat] || "Kino"), drow("Yili", it.year ? yr(it) : ""), drow("Davomiyligi", fmtDur(it.duration)),
-      drow("Davlat", it.country), drow("Til", it.lang), drow("Sifat", it.quality), drow("Yosh cheklovi", it.age ? it.age + "+" : ""),
-      drow("IMDb", it.imdb), drow("Qismlar", it.parts > 1 ? (it.seasons > 1 ? it.seasons + " mavsum · " + it.parts + " qism" : it.parts + " qism") : ""), drow("Kod", it.code > 0 ? it.code : ""),
-      drow("Ko'rilgan", it.views > 0 ? fmt(it.views) : ""), drow("Qo'shilgan", it.added ? fmtDate(it.added) : "")].filter(Boolean));
-    var hasMain = useMain(it);
+    var pg = moviePage(it, mobile, closeBtn);
+    var similar = pg.similar, also = pg.also, xtra = pg.xtra, details = pg.details, heroVid = pg.heroVid, hasMain = pg.hasMain;
     s.classList.toggle("hasmain", hasMain);
-    s.classList.toggle("pg", wide);
-    var xtra = it.cat === "music" ? null : h("div", "xtra");          // 🎭 aktyorlar, kadrlar (TMDB dan saqlangan bo'lsa)
-    var similar = it.cat === "music" ? null : h("div", "similar");
-    var also = it.cat === "music" ? null : h("div", "similar");
+    s.classList.add("mp");
+    s.dataset.cat = MP_CATS[it.cat] ? it.cat : "movie";
     s.setAttribute("aria-label", it.title);
-    var acts = actionRow(it, false);
-    var tg2 = togetherBtn(it); if (tg2) acts.appendChild(tg2);
-    var lb2 = listBtn(it); if (lb2) acts.appendChild(lb2);
-    if (it.parts > 1 && !guest() && (!PUB || me.tg)) {        // 📺 serial: «N-qismdan davom etish» (bot bilan bir xil tarix)
-      var resumeBox = h("div", "resume-row hidden");
-      api("/api/resume?id=" + it.id).then(function (r) {
-        if (!r || !r.ok || !r.part || !resumeBox.isConnected) return;
-        var rb = h("button", "btn resume-btn", [icon("play"), h("span", null, (r.again ? (r.part.label || r.part.no + "-qism") + "ni qayta ko'rish" : (r.part.label || r.part.no + "-qism") + "dan davom etish")),
-          h("small", null, r.last + "/" + r.total + " ko'rilgan")]);
-        rb.onclick = function () { watch(it, rb, r.part.id); };
-        var bar = h("div", "resume-bar", [h("i")]);
-        bar.firstChild.style.transform = "scaleX(" + Math.min(1, r.last / Math.max(1, r.total)).toFixed(3) + ")";
-        resumeBox.replaceChildren(rb, bar);
-        resumeBox.classList.remove("hidden");
-      }).catch(function () {});
-    }
-    var noteNode = h("div", "note", it.locked ? "Bu kontent Premium a'zolar uchun. Bot chatida Premium olish tugmasi chiqadi."
-      : it.cat === "music" ? "«Tinglash» — shu yerning o'zida eshitasiz. Yonidagi tugma qo'shiqni Telegram botga yuboradi."
-      : PUB ? "«Kinoni ko'rish» bosilsa, Telegram'da botimiz ochiladi va kinoni yuboradi."
-      : "«Kinoni ko'rish» bosilsa, bot kinoni chatga yuboradi.");
-    var tabList = [{ label: "Umumiy", nodes: [wide ? null : desc, it.glink ? glinkRow(it) : null, it.cat === "music" ? null : rateRow(it), noteNode, xtra, similar, also] }];
-    if (it.cat !== "music") tabList.push({ label: "Izohlar", lazy: function () { return [commentsSection(it)]; } });   // izohlar yorliq ochilganda quriladi (sahifa ochilishi yengil)
-    if (it.trailer || it.turl) {
-      var trBtn = h("button", "strailer", [posterNode(it, 720), h("span", "play", [icon("play")]), h("b", null, "Treylerni ko'rish")]);
-      trBtn.onclick = function () { haptic(); openTrailer(it); };
-      tabList.push({ label: "Treyler", nodes: [trBtn] });
-    }
-    if (!wide) tabList.push({ label: "Tafsilotlar", nodes: [details] });
-    if (it.parts > 1 && it.cat !== "music") tabList.unshift({ label: "Qismlar", badge: it.parts, nodes: [episodesSection(it)] });     // 📺 serial: qismlar ro'yxati (birinchi yorliq)
-    var tabsEl = h("div", "stabs"), panels = [];
-    tabList.forEach(function (t, i) {
-      var tb = h("button", "stab" + (i ? "" : " on"), [t.label, t.badge ? h("em", "sbadge", String(t.badge)) : null]);
-      var pn = h("div", "spanel" + (i ? " hidden" : ""), (t.nodes || []).filter(Boolean));
-      tb.onclick = function () {
-        haptic();
-        if (t.lazy) { var mk = t.lazy; t.lazy = null; mk().forEach(function (n) { pn.appendChild(n); }); }
-        tabsEl.querySelectorAll(".stab").forEach(function (x) { x.classList.toggle("on", x === tb); });
-        panels.forEach(function (x) { x.classList.toggle("hidden", x !== pn); });
-        try { tb.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) {}
-      };
-      tabsEl.appendChild(tb); panels.push(pn);
-    });
-    var topKids = [bg, h("div", "sdim"), h("div", "grip")];
-    if (!wide) topKids.push(closeBtn);
-    var heroVid = null;
-    if (it.trailer && !LITE && !REDUCE && !(navigator.connection && navigator.connection.saveData)) {     // muqova ustida treyler jim o'ynaydi (poster qoladi)
-      heroVid = document.createElement("video");
-      heroVid.className = "svid"; heroVid.muted = true; heroVid.defaultMuted = true; heroVid.loop = true; heroVid.playsInline = true;
-      heroVid.setAttribute("playsinline", ""); heroVid.setAttribute("muted", ""); heroVid.preload = "auto";
-      heroVid.src = "/media/short/" + it.trailer;
-      heroVid.addEventListener("playing", function () { setTimeout(function () { heroVid.classList.add("on"); }, 700); });
-      heroVid.addEventListener("error", function () { heroVid.remove(); });
-      topKids.splice(1, 0, heroVid);
-    }
-    var infoKids = [h("h3", null, it.title), metaLine, ratingBadges(it), chips, stats.childNodes.length ? stats : null];
-    var resumeN = typeof resumeBox !== "undefined" ? resumeBox : null;
-    var parts;
-    if (wide) {
-      // 🖥 to'liq sahifa: tepada orqaga tugmasi, ustida katta muqova; chapda yorliqlar (Qismlar / Umumiy / Izohlar), o'ngda «Ma'lumot» kartasi
-      if (desc) infoKids.push(desc);
-      infoKids.push(acts);
-      if (resumeN) infoKids.push(resumeN);
-      var side = h("aside", "pgside", [h("div", "pgcard", [h("h4", null, "Ma'lumot"), details])]);
-      parts = [
-        h("div", "pgbar", [closeBtn, h("span", "pgbrand", [h("b", null, "MARVARID"), " MEDIA"])]),
-        h("div", "sheet-top", topKids),
-        h("div", "sbody", [
-          h("div", "stint"),
-          h("div", "sheet-main", [posterNode(it, 720), h("div", "info", infoKids)]),
-          me.admin ? adminBar(it) : null,
-          h("div", "pgcols", [h("div", "pgmain", [tabsEl].concat(panels)), side])
-        ].filter(Boolean))
-      ];
-    } else parts = [
-      h("div", "sheet-top", topKids),
-      h("div", "sbody", [      // poster joyida turadi, shu qism (matn, tugmalar, yorliqlar) surilganda uning ustiga chiqadi
-        h("div", "stint"),
-        h("div", "sheet-main", [posterNode(it, 720), h("div", "info", infoKids)]),
-        acts,
-        resumeN,
-        me.admin ? adminBar(it) : null,
-        tabsEl
-      ].concat(panels).filter(Boolean))
-    ];
-    var bar = (hasMain || it.cat === "music" || wide) ? null : stickyBar(it, acts);
-    if (bar) parts.push(bar);
-    s.replaceChildren.apply(s, parts.filter(Boolean));          // null qiymatlar «null» matni bo'lib chiqmasin
+    s.replaceChildren.apply(s, pg.parts);          // null qiymatlar «null» matni bo'lib chiqmasin
     if (similar) {
       var myS = ++sheetReq;
       setTimeout(function () {          // ochilish animatsiyasi tugagach (qotib qolmasin)
@@ -453,10 +333,10 @@
     $("veil").classList.add("on");
     s.classList.add("on");
     s.scrollTop = 0;
-    var dimEl = s.querySelector(".sheet-top .sdim"); if (dimEl) dimEl.style.opacity = "0";
+    var dimEl = s.querySelector(".mp-hero .sdim"); if (dimEl) dimEl.style.opacity = "0";
     var finishOpen = function () { if (sheetOpen && mobile) document.body.classList.add("sheet-cover"); };   // orqadagi sahifa chizilmaydi
     if (flyEl && heroBox) {                                   // telefon: poster muqovaga aylanadi
-      var bgEl = s.querySelector(".sheet-top .bg"), heroT = s.querySelector(".sheet-top");
+      var bgEl = s.querySelector(".mp-hero .bg"), heroT = s.querySelector(".mp-hero");
       if (bgEl) bgEl.style.opacity = "0";
       maskFly(flyEl, heroBox.height, heroT ? heroT.getBoundingClientRect().height : innerHeight * .6);
       sheetAnim = s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
@@ -470,7 +350,7 @@
         flyAnim = null;
       });
     } else if (url && !mobile) {                              // kompyuter: poster oynadagi posterga uchadi
-      var tp = s.querySelector(".sheet-main .poster"), tr = tp ? tp.getBoundingClientRect() : null;
+      var tp = s.querySelector(".mp-poster .poster"), tr = tp ? tp.getBoundingClientRect() : null;
       if (tr && tr.width > 8) {
         tp.style.visibility = "hidden";
         flyEl = makeFly(url, tr, radiusOf(tp));
@@ -511,11 +391,11 @@
       var sr0 = src.getBoundingClientRect();
       if (inView(sr0)) {
         if (mobile) {
-          var bg0 = sh.querySelector(".sheet-top .bg"), hero0 = sh.querySelector(".sheet-top"), url0 = imgOf(bg0);
+          var bg0 = sh.querySelector(".mp-hero .bg"), hero0 = sh.querySelector(".mp-hero"), url0 = imgOf(bg0);
           if (url0 && hero0) back = { url: url0, box: { left: 0, top: 0, width: innerWidth, height: innerWidth * sr0.height / sr0.width },
                                       heroH: hero0.getBoundingClientRect().height, hide: bg0 };
         } else {
-          var tp0 = sh.querySelector(".sheet-main .poster"), tr0 = tp0 ? tp0.getBoundingClientRect() : null;
+          var tp0 = sh.querySelector(".mp-poster .poster"), tr0 = tp0 ? tp0.getBoundingClientRect() : null;
           if (tp0 && tr0 && inView(tr0)) back = { url: imgOf(tp0) || imgOf(src), box: tr0, hide: tp0 };
         }
         if (back && back.url) {

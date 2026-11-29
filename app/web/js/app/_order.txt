@@ -12,6 +12,8 @@ pages/shorts.js
 pages/music.js
 pages/request-detail.js
 pages/comments.js
+pages/movie-page.js
+pages/section-hero.js
 pages/episodes.js
 features/admin-edit.js
 features/cast.js

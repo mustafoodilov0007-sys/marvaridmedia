@@ -138,7 +138,7 @@
   .close { background: rgba(0,0,0,.45); }
 }
 @media (max-width: 899px) {
-  .sheet > :not(.sheet-top):not(.sbar) { position: relative; z-index: 1; }     /* muqova tagiga tushib qolmasin */
+  .sheet > :not(.mp-hero):not(.mp-bar):not(.sbar) { position: relative; z-index: 1; }     /* muqova tagiga tushib qolmasin */
   .sheet-main + .actions { margin-top: 16px; }
 }
 @media (min-width: 900px) { .stabs, .sdetails { margin-left: 32px; margin-right: 32px; } .strailer { width: calc(100% - 64px); margin: 16px 32px; } }

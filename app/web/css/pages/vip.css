@@ -1,0 +1,42 @@
+/* ═════ 💎 VIP lozha (.vip) — chipta dizayni ═════
+   Chipta: yon tomonlarida yarim doira «tishlar», o'rtada uzilish chizig'i, pastda talon. Faol chipta oltin, oddiy a'zo uchun xira. */
+.vip { padding-top: calc(80px + var(--tgtop, 0px)); }
+.vt { --r: 16px; position: relative; display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; color: var(--on-grad);
+  background: linear-gradient(140deg, var(--gold-hi), var(--gold-fill) 46%, var(--gold-lo)); box-shadow: 0 24px 60px var(--glow); }
+.vt.off { color: var(--text); background: linear-gradient(140deg, color-mix(in srgb, var(--gold-fill) 16%, var(--surface)), var(--surface)); box-shadow: 0 0 0 1px var(--line); }
+.vt-main { position: relative; padding: 26px 24px 22px; }
+.vt-main::after { content: ""; position: absolute; right: -40px; top: -40px; width: 190px; height: 190px; border-radius: 50%; border: 22px solid color-mix(in srgb, currentColor 10%, transparent); }
+.vt-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 700 11px var(--font-logo); letter-spacing: .28em; text-transform: uppercase; opacity: .8; }
+.vt-eyebrow svg { width: 16px; height: 16px; }
+.vt h1 { margin: 10px 0 6px; font-size: clamp(36px, 11vw, 52px); line-height: 1; font-weight: 800; letter-spacing: -.03em; }
+.vt-main p { margin: 0; max-width: 30ch; font-size: 15px; font-weight: 600; opacity: .82; }
+.vt-badge { display: inline-block; margin-top: 16px; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
+.vt-cut { position: relative; height: 0; border-top: 2px dashed color-mix(in srgb, currentColor 32%, transparent); margin: 0 22px; }
+.vt-cut i { position: absolute; top: -17px; width: 32px; height: 32px; border-radius: 50%; background: var(--bg); }
+.vt-cut i:first-child { left: -38px; } .vt-cut i:last-child { right: -38px; }
+.vt-stub { padding: 20px 24px 22px; display: grid; gap: 14px; }
+.vt-row { display: flex; justify-content: space-between; gap: 14px; }
+.vt-row > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.vt-row > div:last-child { text-align: right; align-items: flex-end; }
+.vt-row small { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .65; }
+.vt-row b { font-size: 17px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.vt-bars { display: flex; align-items: stretch; justify-content: space-between; height: 38px; margin-top: 2px; opacity: .78; }
+.vt-bars i { width: calc(var(--w) * 1.5px); background: currentColor; border-radius: 1px; }
+.vp-h { margin: 32px 0 12px; font-size: 19px; font-weight: 800; }
+.vp-perks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.vp-perks li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+.vp-ic { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: var(--gold-fill); background: color-mix(in srgb, var(--gold-fill) 14%, transparent); }
+:root[data-theme="light"] .vp-ic { color: var(--gold); }
+.vp-perks b { display: block; font-size: 15px; font-weight: 750; }
+.vp-perks small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.vp-acts { display: grid; gap: 10px; margin-top: 22px; }
+.vp-acts .btn { height: 54px; border-radius: 16px; gap: 10px; font-weight: 750; }
+.vp-acts .btn.primary { height: 60px; font-size: 17px; font-weight: 800; box-shadow: 0 14px 34px var(--glow); }
+@media (min-width: 900px) {
+  .vip { padding-top: 96px; max-width: 880px; }
+  .vt { flex-direction: row; } .vt-main { flex: 1.5; padding: 40px 40px 36px; } .vt-stub { flex: 1; padding: 34px 32px; align-content: center; }
+  .vt-cut { width: 0; height: auto; margin: 22px 0; border-top: 0; border-left: 2px dashed color-mix(in srgb, currentColor 32%, transparent); }
+  .vt-cut i { left: -17px !important; right: auto !important; } .vt-cut i:first-child { top: -38px; } .vt-cut i:last-child { top: auto; bottom: -38px; }
+  .vp-perks { grid-template-columns: 1fr 1fr; } .vp-acts { grid-template-columns: 1.4fr 1fr 1fr; } .vp-acts .btn.primary { height: 54px; font-size: 16px; }
+}

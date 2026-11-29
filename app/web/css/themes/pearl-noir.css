@@ -13,7 +13,6 @@ body[data-sec="tv"] { --sec: var(--sec-tv); }
 body:is([data-sec="movie"], [data-sec="serial"], [data-sec="cartoon"], [data-sec="music"]) #view {
   background: radial-gradient(90% 280px at 50% 0, color-mix(in srgb, var(--sec) 14%, transparent), transparent 72%) no-repeat; }
 
-.dnav button.on::after { background: var(--sec); }
 
 @media (max-width: 899px) {
   /* suzuvchi shisha dok */

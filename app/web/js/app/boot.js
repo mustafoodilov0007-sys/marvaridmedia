@@ -30,14 +30,24 @@
     b.setAttribute("aria-label", n[1]);
     b.onclick = function () { haptic(); navTo(b.dataset.view); };
   });
-  // katta ekranda — sarlavhadagi gorizontal menyu
+  // katta ekranda — chap tomondagi vertikal panel: brend, 7 bo'lim (har birining o'z rangi) va VIP lozha
+  var dn = $("dnav"), brandSrc = document.querySelector(".top .logo");
+  if (brandSrc) { var bc = document.createElement("div"); bc.className = "logo dbrand"; bc.innerHTML = brandSrc.innerHTML.replace(/(id="|url\(#)(lg[GPB])/g, "$1d$2").replace(/ id="word"/, ""); bc.onclick = function () { haptic(); navTo("home"); }; dn.appendChild(bc); }
+  var dlist = h("div", "dlist");
   [["home", "Bosh sahifa"], ["movie", "Kinolar"], ["serial", "Seriallar"], ["cartoon", "Multfilmlar"], ["music", "Musiqa"],
    ["shorts", "Shorts"], ["tv", "Marvarid TV"]].forEach(function (n) {
-    var b = h("button", n[0] === "home" ? "on" : "", n[1]);
+    var b = h("button", n[0] === "home" ? "on" : "", [icon(NAV[n[0]][0]), h("span", null, n[1])]);
     b.dataset.view = n[0];
+    b.style.setProperty("--c", "var(--sec-" + n[0] + ")");
+    b.setAttribute("aria-label", n[1]);
     b.onclick = function () { haptic(); navTo(n[0]); };
-    $("dnav").appendChild(b);
+    dlist.appendChild(b);
   });
+  dn.appendChild(dlist);
+  var vipb = h("button", "dvip", [icon("gem"), h("span", null, [h("b", null, "VIP lozha"), h("small", null, "Premium imtiyozlar")])]);
+  vipb.setAttribute("aria-label", "VIP lozha");
+  vipb.onclick = function () { haptic(); show("sub"); };
+  dn.appendChild(vipb);
   onKey($("avatar"), function () { haptic(); show("profile"); });
   $("avatar").onclick = function () { haptic(); show("profile"); };
   $("avatar").setAttribute("aria-label", "Profil");

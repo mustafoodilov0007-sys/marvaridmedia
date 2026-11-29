@@ -143,8 +143,9 @@
     100% { opacity: 0; transform: translate(var(--dx, 20px), -105vh); } }
   /*/WELCOME*/
 /*REDESIGN*/
-  :root { --pad: 16px; }
-  @media (min-width: 900px) { :root { --pad: max(32px, calc((100vw - 1320px) / 2)); --nav-h: 0px; } }
+  :root { --pad: 16px; --side-w: 0px; }
+  @media (min-width: 900px) { :root { --side-w: 88px; --pad: max(32px, calc((100vw - var(--side-w) - 1320px) / 2)); --nav-h: 0px; } }
+  @media (min-width: 1280px) { :root { --side-w: 256px; } }
   :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
   .card { cursor: pointer; position: relative; }
   .cmain { display: flex; flex-direction: column; gap: 7px; width: 100%; min-width: 0; text-align: left; cursor: pointer; }

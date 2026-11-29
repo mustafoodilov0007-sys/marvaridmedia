@@ -49,6 +49,27 @@
     qv.appendChild(row);
     return h("div", "qvwrap", [qv]);
   }
+  // 🎞 Kompyuterda kartochka ustida sichqoncha 0,5 soniya tursa — poster o'rnida treyler (ovozsiz) o'ynaydi. Trafik tejash rejimida o'chiq.
+  function hoverTrailer(card, poster, it) {
+    if (LITE || REDUCE || (navigator.connection && navigator.connection.saveData)) return;
+    var timer = 0, v = null;
+    function stop() {
+      clearTimeout(timer); card.classList.remove("hv-on");
+      if (v) { var x = v; v = null; x.classList.remove("on"); setTimeout(function () { try { x.pause(); } catch (e) {} x.remove(); }, 250); }
+    }
+    card.addEventListener("mouseenter", function () {
+      timer = setTimeout(function () {
+        v = document.createElement("video");
+        v.className = "hv"; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.src = "/media/short/" + it.trailer;
+        v.addEventListener("playing", function () { if (v) { v.classList.add("on"); card.classList.add("hv-on"); } });
+        v.addEventListener("error", stop);
+        poster.insertBefore(v, poster.firstChild);
+        var pr = v.play(); if (pr && pr.catch) pr.catch(stop);
+      }, 500);
+    });
+    card.addEventListener("mouseleave", stop);
+  }
   function card(it) {
     var b = h("div", "card");
     var main = h("button", "cmain");
@@ -77,7 +98,7 @@
       if (Player.current && Player.current.id === it.id) b.classList.add("playing");
       activate = function () { Player.playFrom(it, b); };
     } else {
-      if (HOVER) b.appendChild(quickView(it));
+      if (HOVER) { b.appendChild(quickView(it)); if (it.trailer) hoverTrailer(b, p, it); }
       activate = function () { openSheet(it, false, b.querySelector(".poster")); };
     }
     b.onclick = activate;      // tugma bosilganda ham, kartochkaning o'zi bosilganda ham ishlaydi
@@ -269,23 +290,44 @@
     a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
     document.body.appendChild(a); a.click(); a.remove();
   }
-  function actionRow(it, hero) {
-    var row = h("div", "actions");
-    var hasSite = !!it.wurl && it.cat !== "music" && !it.locked && !hero;      // 🌐 boshqa saytdagi link (ixtiyoriy)
-    var watchBtn = h("button", "btn primary" + (it.locked ? " lock" : ""),
+  // ───── ko'rish / saqlash / ulashish tugmalari: kartochka, hero va kino sahifasi bir xil tugmalarni ishlatadi ─────
+  function watchButton(it, siteLinked) {
+    var hasSite = !!siteLinked;
+    var b = h("button", "btn primary" + (it.locked ? " lock" : ""),
       [icon(it.locked ? "lock" : (PUB && it.cat !== "music" ? "send" : "play")),
        it.locked ? "Premium" : (it.cat === "music" ? "Tinglash" : (hasSite ? "Botda ko'rish" : (PUB ? "Telegramda ko'rish" : "Kinoni ko'rish")))]);
-    watchBtn.onclick = function (e) {
+    b.onclick = function (e) {
       e.stopPropagation();
       if (it.cat === "music" && !it.locked) { Player.play(it, [it]); closeSheet(); }
-      else watch(it, watchBtn);
+      else watch(it, b);
     };
-    row.appendChild(watchBtn);
+    return b;
+  }
+  function saveButton(it, cls) {
+    var bm = h("button", (cls || "btn sq") + (isSaved(it) ? " on" : ""), [icon("bookmark")]);
+    bm.setAttribute("aria-label", "Saqlash");
+    bm.onclick = function (e) { e.stopPropagation(); bm.classList.toggle("on", toggleSaved(it)); popBtn(bm); };
+    return bm;
+  }
+  function shareButton(it, cls) {
+    var sh = h("button", cls || "btn sq", [icon("share")]);
+    sh.setAttribute("aria-label", "Ulashish");
+    sh.onclick = function (e) { e.stopPropagation(); share(it); };
+    return sh;
+  }
+  function siteButton(it) {
+    var b = h("button", "btn soft site", [icon("globe"), "Saytda ko'rish"]);
+    b.onclick = function (e) { e.stopPropagation(); haptic(); rememberWatch(it); openExternal(it.wurl); };
+    return b;
+  }
+  function hasSiteLink(it, hero) { return !!it.wurl && it.cat !== "music" && !it.locked && !hero; }      // 🌐 boshqa saytdagi link (ixtiyoriy)
+  function actionRow(it, hero) {
+    var row = h("div", "actions");
+    var hasSite = hasSiteLink(it, hero);
+    row.appendChild(watchButton(it, hasSite));
     if (hasSite) {
       row.classList.add("two");
-      var siteBtn = h("button", "btn soft site", [icon("globe"), "Saytda ko'rish"]);
-      siteBtn.onclick = function (e) { e.stopPropagation(); haptic(); rememberWatch(it); openExternal(it.wurl); };
-      row.appendChild(siteBtn);
+      row.appendChild(siteButton(it));
     }
     if (it.cat === "music" && !it.locked) {
       var toBot = h("button", "btn sq", [icon("send")]);
@@ -303,14 +345,8 @@
       more.onclick = function (e) { e.stopPropagation(); openSheet(it); };
       row.appendChild(more);
     }
-    var bm = h("button", "btn sq" + (isSaved(it) ? " on" : ""), [icon("bookmark")]);
-    bm.setAttribute("aria-label", "Saqlash");
-    bm.onclick = function (e) { e.stopPropagation(); bm.classList.toggle("on", toggleSaved(it)); popBtn(bm); };
-    var sh = h("button", "btn sq", [icon("share")]);
-    sh.setAttribute("aria-label", "Ulashish");
-    sh.onclick = function (e) { e.stopPropagation(); share(it); };
-    row.appendChild(bm);
-    row.appendChild(sh);
+    row.appendChild(saveButton(it));
+    row.appendChild(shareButton(it));
     return row;
   }
 

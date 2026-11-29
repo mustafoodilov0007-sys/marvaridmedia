@@ -154,11 +154,10 @@
       haptic();
       renderCategory(view, cat, sort, ++reqId, Object.assign({}, f, changes));
     }
-    var page = h("div", "page");
-    var count = h("span");
-    page.appendChild(h("h1", null, cat === "video" ? "Katalog" : (PLURAL[cat] || "Kinolar")));
-    if (TAGLINE[cat]) page.appendChild(h("p", "sec-tag", TAGLINE[cat]));
-    page.appendChild(h("p", "lead", [count]));
+    var page = h("div", "page sec-page");
+    var shero = sectionHero(cat, cat === "video" ? "Katalog" : (PLURAL[cat] || "Kinolar"), "");
+    var count = { set textContent(t) { shero.setCount(t); } };
+    page.appendChild(shero.node);
 
     var seg = h("div", "seg");
     [["new", "Yangi"], ["top", "Top"]].concat(cat === "music" ? [] : [["rating", "Reyting"]]).forEach(function (o) {
@@ -212,6 +211,7 @@
             any ? "Boshqa filtrni tanlab ko'ring." : "Bu bo'limga tez orada qo'shiladi."));
           return;
         }
+        if (offset === 0) shero.setItems(d.items);
         d.items.forEach(function (it) { grid.appendChild(card(it)); });
         offset += d.items.length;
         var old = page.querySelector(".loadmore");

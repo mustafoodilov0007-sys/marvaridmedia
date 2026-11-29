@@ -1,0 +1,167 @@
+/* ═════ 🎬 Kino sahifasi (.sheet.mp) — telefonda ham, kompyuterda ham butun ekranli sahifa ═════
+   Tuzilma: muqova → sarlavha → BITTA katta tugma → qismlar / treyler / aktyorlar / o'xshashlar / izohlar / ma'lumot.
+   Rang: faqat tokenlar. Bo'lim rangi (--sec) kinoning turidan olinadi (data-cat). Eski .sheet-top/.stab qoidalari bu sahifaga tegmaydi. */
+.sheet.mp { --sec: var(--sec-movie); position: fixed; inset: 0; width: 100%; max-width: none; max-height: none; height: 100%; padding: 0; border-radius: 0;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; transform: none; opacity: 0; box-shadow: none;
+  transition: opacity var(--t3) ease, visibility 0s linear var(--t3); background: var(--bg); }
+.sheet.mp.on { opacity: 1; box-shadow: none; transition: opacity var(--t3) ease, visibility 0s; }
+.sheet.mp[data-cat="serial"] { --sec: var(--sec-serial); }
+.sheet.mp[data-cat="cartoon"] { --sec: var(--sec-cartoon); }
+.sheet.mp[data-cat="music"] { --sec: var(--sec-music); }
+.veil.on { background: color-mix(in srgb, var(--bg) 70%, black); }
+
+/* muqova */
+.mp-hero { position: relative; height: min(76vh, 128vw); min-height: 420px; overflow: hidden; background: var(--ink-0); }
+.mp-hero .bg { position: absolute; inset: 0; background-size: cover; background-position: center top; }
+.mp-hero .bg.ph { background: radial-gradient(100% 100% at 70% 0, var(--gold-deep), var(--bg)); }
+.mp-hero .svid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s ease; }
+.mp-hero .svid.on { opacity: 1; }
+.mp-hero .sdim { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
+.mp-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, black 55%, transparent) 0, transparent 22%, transparent 38%, color-mix(in srgb, var(--bg) 70%, transparent) 72%, var(--bg) 100%),
+    radial-gradient(90% 50% at 15% 100%, color-mix(in srgb, var(--sec) 22%, transparent), transparent 70%); }
+
+:root[data-theme="light"] .mp-shade { background: linear-gradient(180deg, color-mix(in srgb, black 38%, transparent) 0, transparent 20%, transparent 30%, color-mix(in srgb, var(--bg) 88%, transparent) 62%, var(--bg) 84%),
+    radial-gradient(90% 50% at 15% 100%, color-mix(in srgb, var(--sec) 14%, transparent), transparent 70%); }
+:root[data-theme="light"] .sheet.mp .mp-info .chip.gold { color: var(--on-grad); }
+
+/* tepa panel: telefonda yopishqoq, balandligi 0 (tugmalar muqova ustida suzadi) */
+.mp-bar { position: sticky; top: 0; z-index: 6; height: 0; }
+.mp-bar .close { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 12px; right: auto; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; color: white; background: color-mix(in srgb, black 48%, transparent);
+  border: 1px solid color-mix(in srgb, white 16%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.mp-bar .close > svg { width: 22px; height: 22px; }
+.mp-bar .close .cback { display: none; }
+.mp-bar-end { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 12px; display: flex; gap: 8px; }
+.mp-bar .ibtn.glass { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: white;
+  background: color-mix(in srgb, black 48%, transparent); border: 1px solid color-mix(in srgb, white 16%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.mp-bar .ibtn.glass.on { color: var(--gold-fill); }
+.mp-bar .ibtn.glass.on svg { fill: currentColor; }
+.mp-bar .pgbrand { display: none; }
+.mp-bar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(64px + env(safe-area-inset-top)); opacity: 0; pointer-events: none; transition: opacity var(--t2) ease;
+  background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid var(--line); }
+.mp-bar.solid::before { opacity: 1; }
+.mp-bar-title { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 64px; right: 120px; height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(6px); transition: opacity var(--t2) ease, transform var(--t2) var(--ease-out); pointer-events: none; }
+.mp-bar.solid .mp-bar-title { opacity: 1; transform: none; }
+
+/* tana */
+.mp-body { position: relative; z-index: 1; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.mp-body > .stint { position: absolute; left: 0; right: 0; top: 0; height: 900px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+  background: radial-gradient(80% 420px at 50% 0, color-mix(in srgb, var(--tint, var(--sec)) 34%, transparent), transparent 75%); }
+.mp-body > .stint.on { opacity: 1; }
+.mp-head { position: relative; z-index: 2; margin-top: -210px; padding: 0 16px; }
+.mp-info { min-width: 0; }
+.mp-info .chips { gap: 6px; margin: 0 0 10px; }
+.sheet.mp .mp-info .chip.cat { background: color-mix(in srgb, var(--sec) 22%, transparent); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sec) 55%, transparent); }
+.sheet.mp .mp-info .chip.g { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+.mp-title { margin: 0 0 8px; font-size: clamp(30px, 9vw, 40px); line-height: 1.06; font-weight: 800; letter-spacing: -.02em; text-wrap: balance;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mp-info .smeta { margin: 0 0 4px; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.mp-info .rbadges { justify-content: flex-start; margin: 8px 0 2px; }
+.mp-info .stats { margin-top: 6px; }
+
+/* BITTA katta tugma */
+.mp-cta { padding: 16px 16px 0; }
+.mp-cta-row { display: flex; gap: 10px; }
+.mp-cta .btn.primary { flex: 1; width: 100%; height: 60px; border-radius: 18px; font-size: 17px; font-weight: 800; gap: 10px;
+  box-shadow: 0 14px 34px var(--glow); }
+.mp-cta .btn.primary svg { width: 22px; height: 22px; }
+.mp-cta .btn.primary:active { transform: scale(.985); }
+.mp-cta-row .btn.sq { width: 60px; height: 60px; flex: none; border-radius: 18px; }
+.mp-hint { margin: 10px 4px 0; text-align: center; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.mp-tools { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 14px; }
+.mp-tools .btn { flex-direction: column; gap: 6px; height: 62px; padding: 0 6px; border-radius: 16px; font-size: 12px; font-weight: 700; line-height: 1.15;
+  background: var(--surface); border: 1px solid var(--line); color: var(--text); text-align: center; }
+.mp-tools .btn svg { width: 21px; height: 21px; color: var(--sec); }
+.mp-tools .btn.on svg { fill: currentColor; }
+.mp-cta .resume-row { margin: 14px 0 0; }
+.mp-cta .actions { padding: 0; margin: 12px 0 0; }
+.mp-cta .adminbar { margin: 12px 0 0; }
+.sheet.hasmain .mp-cta-row { display: none; }
+
+/* bo'limlar */
+.mp-main { min-width: 0; }
+.mp-sec { margin-top: 30px; padding: 0 16px; }
+.mp-h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; }
+.mp-h h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+.mp-h h2::before { content: ""; width: 4px; height: 18px; border-radius: 3px; background: var(--sec); }
+.mp-h em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--muted); }
+.mp-main > .xtra, .mp-main > .similar { margin-top: 30px; }
+.mp-main .similar .sec-head, .mp-main .xtra .sec-head { padding: 0 16px; margin-bottom: 12px; }
+.mp-main .similar .sec-head h2, .mp-main .xtra .sec-head h2 { font-size: 19px; font-weight: 800; }
+.mp-main .similar .rail { padding-left: 16px; padding-right: 16px; scroll-padding-inline: 16px; }
+.mp-main .xtra:empty, .mp-main .similar:empty { display: none; }
+.mp-desc { margin: 18px 16px 0; }
+.mp-desc p { margin: 0; font-size: 15px; line-height: 1.6; color: color-mix(in srgb, var(--text) 86%, transparent); white-space: pre-line; }
+.mp-desc p.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.mp-desc .more { margin: 6px 0 0; padding: 0; color: var(--sec); font-weight: 700; background: none; border: 0; font-size: 14px; }
+.mp-main > .mp-desc { margin: 20px 16px 0; }
+.mp-trailer { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--ink-0); padding: 0;
+  border: 1px solid var(--line); color: white; text-align: left; }
+.mp-tpic { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.mp-trailer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, black 70%, transparent)); }
+.mp-trailer .play { position: absolute; z-index: 1; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, black 52%, transparent); border: 2px solid color-mix(in srgb, white 70%, transparent); backdrop-filter: blur(8px); transition: transform var(--t2) var(--ease-out); }
+.mp-trailer .play svg { width: 26px; height: 26px; margin-left: 3px; }
+.mp-trailer:hover .play { transform: scale(1.08); }
+.mp-trailer b { position: absolute; z-index: 1; left: 16px; bottom: 14px; font-size: 15px; font-weight: 700; }
+.mp-rate .rate { margin: 0; }
+.mp-cm .cmts { margin: 0; padding: 0; }
+.mp-eps .epsec { padding: 0; }
+.mp-det .sdetails { margin: 0; padding: 0; }
+
+/* kompyuter: ikki ustun, keng muqova */
+@media (min-width: 900px) {
+  .mp-hero { position: absolute; left: 0; right: 0; top: 0; height: 700px; min-height: 0; }
+  .mp-hero .bg:not(.bd) { inset: -60px; filter: blur(34px) saturate(1.3) brightness(.55); }
+  .mp-hero .bg.bd { background-position: center 22%; }
+  .mp-shade { background: linear-gradient(180deg, color-mix(in srgb, black 40%, transparent) 0, transparent 30%, color-mix(in srgb, var(--bg) 60%, transparent) 68%, var(--bg) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 82%, transparent) 0, transparent 62%),
+    radial-gradient(60% 50% at 20% 100%, color-mix(in srgb, var(--sec) 20%, transparent), transparent 70%); }
+  .mp-bar { position: relative; z-index: 6; height: auto; max-width: 1384px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 22px; }
+  .mp-bar .close { position: static; width: auto; height: 44px; padding: 0 20px 0 10px; border-radius: 999px; display: inline-flex; align-items: center; }
+  .mp-bar .close > svg { display: none; }
+  .mp-bar .close .cback { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 15px; }
+  .mp-bar .close .cback svg { width: 20px; height: 20px; transform: rotate(180deg); }
+  .mp-bar .close:hover { background: color-mix(in srgb, black 66%, transparent); }
+  .mp-bar::before, .mp-bar-title { display: none; }
+  .mp-bar .pgbrand { display: inline; font: 600 13px var(--font-logo); letter-spacing: .32em; color: var(--gold); }
+  .mp-bar .pgbrand b { font-weight: 800; }
+  .mp-body { max-width: 1384px; margin: 0 auto; padding: 36px 32px 90px; }
+  .mp-head { display: flex; align-items: flex-end; gap: 52px; margin-top: 0; padding: 0; }
+  .mp-poster { flex: none; width: 300px; }
+  .mp-poster .poster { width: 100%; border-radius: 20px; box-shadow: 0 34px 90px color-mix(in srgb, black 65%, transparent), 0 0 0 1px color-mix(in srgb, white 10%, transparent); }
+  .mp-info { flex: 1; padding-bottom: 4px; }
+  .mp-title { font-size: clamp(40px, 4vw, 62px); line-height: 1.02; letter-spacing: -.035em; margin-bottom: 12px; -webkit-line-clamp: 2; }
+  .mp-info .smeta { font-size: 15px; }
+  .mp-info .rb { font-size: 19px; }
+  .mp-info > .mp-desc { max-width: 760px; margin: 18px 0 0; }
+  .mp-info > .mp-desc p { font-size: 16px; }
+  .mp-info > .mp-cta { padding: 22px 0 0; max-width: 760px; }
+  .mp-cta-row { gap: 12px; }
+  .mp-cta .btn.primary { flex: none; width: auto; min-width: 280px; padding: 0 44px; height: 60px; }
+  .mp-hint { text-align: left; margin: 12px 2px 0; }
+  .mp-tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .mp-tools .btn { flex: 0 0 auto; flex-direction: row; height: 46px; padding: 0 18px; gap: 8px; font-size: 14px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+  .mp-tools .btn.sq { width: 46px; padding: 0; }
+  .mp-tools .btn:hover { border-color: color-mix(in srgb, var(--sec) 55%, transparent); }
+  .mp-cols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; margin-top: 56px; align-items: start; }
+  .mp-side { position: sticky; top: 20px; min-width: 0; }
+  .mp-side .mp-sec { margin: 0; padding: 22px 26px 10px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
+  .mp-side .mp-h h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .mp-side .mp-h h2::before { display: none; }
+  .mp-sec, .mp-cm, .mp-main .similar .sec-head, .mp-main .xtra .sec-head, .mp-main > .xtra, .mp-main > .similar { padding-left: 0; padding-right: 0; }
+  .mp-main > .mp-sec:first-child, .mp-main > .xtra:first-child { margin-top: 0; }
+  .mp-main .similar .rail { padding-left: 0; padding-right: 0; scroll-padding-inline: 0; }
+}
+@media (min-width: 900px) and (max-width: 1180px) { .mp-cols { grid-template-columns: minmax(0, 1fr); } .mp-side { position: static; } .mp-poster { width: 240px; } }
+@media (max-width: 899px) { .mp-main > .mp-sec:first-child { margin-top: 24px; } }
+@media (min-width: 900px) {      /* yorug' mavzu: katta ekranda muqova faqat yengil rang beradi — qora matn har qanday poster ustida o'qiladi */
+  :root[data-theme="light"] .mp-shade { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 66%, transparent) 0, color-mix(in srgb, var(--bg) 80%, transparent) 55%, var(--bg) 100%); }
+  :root[data-theme="light"] .mp-hero .bg:not(.bd) { filter: blur(34px) saturate(1.2); }
+  :root[data-theme="light"] .mp-bar .close { background: color-mix(in srgb, var(--text) 80%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .mp-body > .stint, .mp-hero .svid, .mp-trailer .play { transition: none; } }

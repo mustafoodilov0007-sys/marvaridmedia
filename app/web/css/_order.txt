@@ -25,3 +25,7 @@ responsive/wide.css
 pages/pages-polish.css
 themes/polish.css
 themes/pearl-noir.css
+pages/movie-page.css
+responsive/sidebar.css
+pages/section-hero.css
+pages/vip.css

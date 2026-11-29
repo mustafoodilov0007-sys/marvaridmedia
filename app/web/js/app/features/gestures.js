@@ -27,10 +27,10 @@
     var s = $("sheet"), sy = 0, sx = 0, dy = 0, dragging = false, tracking = false, t0 = 0, raf = 0;
     function parallax() {
       raf = 0;
-      var bg = s.querySelector(".sheet-top .bg"); if (!bg) return;
+      var bg = s.querySelector(".mp-hero .bg"); if (!bg) return;
       var y = Math.max(0, s.scrollTop);
       if (window.innerWidth < 900) {                 // telefon: poster joyida qoladi, matn ustiga chiqadi; poster asta qorayadi
-        var dim = s.querySelector(".sheet-top .sdim");    // faqat bitta qatlamning shaffofligi (butun sahifa qayta hisoblanmaydi)
+        var dim = s.querySelector(".mp-hero .sdim");    // faqat bitta qatlamning shaffofligi (butun sahifa qayta hisoblanmaydi)
         if (dim) dim.style.opacity = Math.min(0.7, y / (window.innerHeight * 0.55)).toFixed(3);
         return;
       }

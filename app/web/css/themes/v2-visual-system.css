@@ -28,7 +28,6 @@
   .nav button.on, .nav button.on svg { color: var(--accent-2); }
   .nav button.on::before { display: none; }
   body.in-shorts .nav button.on, body.in-shorts .nav button.on svg { color: #fff; }
-  .dnav button.on::after { height: 2px; background: var(--accent); }
   /* bo'lim sarlavhalari va kartalar */
   .section { margin-top: 30px; }
   .sec-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }

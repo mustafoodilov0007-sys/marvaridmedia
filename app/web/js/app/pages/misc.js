@@ -169,28 +169,52 @@
   }
 
   // ───── 💎 Obuna va xaridlar ─────
+  // ───── 💎 VIP lozha: obuna holati chipta ko'rinishida ─────
+  // Chipta: tepada tadbir (Premium), pastda «talon» (egasi, muddat, shtrix-kod). Imtiyozlar va olish yo'llari chiptadan keyin.
+  function vipPerk(ic, title, text) { return h("li", null, [h("span", "vp-ic", [icon(ic)]), h("div", null, [h("b", null, title), h("small", null, text)])]); }
   function renderSub(view) {
-    var page = h("div", "page narrow", [h("h1", null, "💎 Obuna va xaridlar")]);
+    var page = h("div", "page narrow vip");
     var until = me.premium_until || 0, now = Date.now() / 1000;
     var active = until > now;
     var days = Math.ceil((until - now) / 86400);
     var dt = new Date(until * 1000);
-    var card1 = h("div", "donate" + (active ? "" : " free"), [
-      h("small", null, active ? "Faol obuna" : "Obuna"),
-      h("div", "num", active ? "💎 Premium" : "Oddiy foydalanuvchi"),
-      h("div", "who", active ? ("Tugaydi: " + dt.getDate() + "." + String(dt.getMonth() + 1).padStart(2, "0") + "." + dt.getFullYear() + " · qoldi " + days + " kun")
-        : "Premium bilan majburiy obunasiz va maxsus kinolar")]);
-    page.appendChild(card1);
-    var acts = h("div", "donate-actions");
-    function go(label, start, cls) {
-      var b = h("button", "btn " + (cls || "soft"), label);
+    var dateText = dt.getDate() + "." + String(dt.getMonth() + 1).padStart(2, "0") + "." + dt.getFullYear();
+    var holder = (me.name || me.first_name || "Mehmon");
+    var no = String(me.id || 0).replace(/\D/g, "").slice(-4).padStart(4, "0");
+    var bars = h("div", "vt-bars"); for (var i = 0; i < 34; i++) { var bi = h("i"); bi.style.setProperty("--w", String(1 + ((i * 7 + no.charCodeAt(i % 4)) % 4))); bars.appendChild(bi); }
+    var ticket = h("article", "vt" + (active ? " on" : " off"), [
+      h("div", "vt-main", [
+        h("span", "vt-eyebrow", [icon("gem"), "Marvarid Media"]),
+        h("h1", null, "VIP lozha"),
+        h("p", null, active ? "Premium kinolar sizga ochiq. Yaxshi tomosha!" : "Premium bilan majburiy obunasiz va maxsus kinolar."),
+        h("span", "vt-badge", active ? "Faol" : "Oddiy a'zo")
+      ]),
+      h("div", "vt-cut", [h("i"), h("i")]),
+      h("div", "vt-stub", [
+        h("div", "vt-row", [h("div", null, [h("small", null, "Mehmon"), h("b", null, holder)]), h("div", null, [h("small", null, "Lozha"), h("b", null, "№ " + no)])]),
+        h("div", "vt-row", [h("div", null, [h("small", null, active ? "Amal qiladi" : "Holat"), h("b", null, active ? dateText : "Chipta yo'q")]),
+          h("div", null, [h("small", null, active ? "Qoldi" : "Narx"), h("b", null, active ? days + " kun" : "Botda")])]),
+        bars
+      ])
+    ]);
+    page.appendChild(ticket);
+    page.appendChild(h("h2", "vp-h", "Lozha imtiyozlari"));
+    page.appendChild(h("ul", "vp-perks", [
+      vipPerk("lock", "Premium kinolar ochiq", "PREMIUM belgili kino va seriallarni to'liq ko'rasiz."),
+      vipPerk("check", "Majburiy obunasiz", "Kanallarga obuna bo'lmasdan, to'g'ridan-to'g'ri tomosha."),
+      vipPerk("gem", "Muddatni uzaytirish", "Obuna tugamasdan oldin ham, keyin ham bot orqali uzaytirish mumkin."),
+      vipPerk("users", "Do'st taklif qiling", "Har bir taklif uchun +1 kun hadya.")
+    ]));
+    var acts = h("div", "donate-actions vp-acts");
+    function go(label, start, cls, ic) {
+      var b = h("button", "btn " + (cls || "soft"), [icon(ic), label]);
       b.onclick = function () { haptic(); openLink("https://t.me/" + me.bot + "?start=" + start); };
       acts.appendChild(b);
     }
     if (me.bot && !PUB) {
-      go(active ? "💎 Muddatni uzaytirish" : "💎 Premium olish", "premium", "primary");
-      go("🎟 Promokod kiritish", "promo");
-      go("🤝 Do'st taklif qilish (+1 kun)", "taklif");
+      go(active ? "Muddatni uzaytirish" : "Premium olish", "premium", "primary", "gem");
+      go("Promokod kiritish", "promo", "soft", "star");
+      go("Do'st taklif qilish (+1 kun)", "taklif", "soft", "users");
     } else {
       page.appendChild(emptyBox("lock", "Telegram ichida oching", "Obuna va xaridlar faqat Telegram botdagi akkaunt bilan ishlaydi."));
     }

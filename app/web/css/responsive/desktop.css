@@ -4,22 +4,12 @@
   .top { padding-top: calc(12px + var(--tgtop, 0px)); }
   .page { padding-top: calc(76px + var(--tgtop, 0px)); }
   #bSearch .slabel { display: none; }
-  .dnav { display: none; }
   @media (min-width: 900px) {
     .top { padding-top: calc(14px + var(--tgtop, 0px)); padding-bottom: 14px; }
     #bSearch { display: flex; align-items: center; width: 240px; justify-content: flex-start; gap: 10px; padding: 0 14px;
       border-radius: 12px; font-weight: 600; font-size: 14px; }
     #bSearch .slabel { display: inline; opacity: .75; }
     .logo { margin-right: 0; flex: none; }
-    .dnav { display: flex; gap: 2px; margin: 0 auto 0 30px; }
-    .dnav button { position: relative; padding: 9px 13px; border-radius: 10px; font-weight: 700; font-size: 14px; white-space: nowrap; color: rgba(255,255,255,.78);
-      transition: color .2s, background .2s; }
-    .top.solid .dnav button { color: var(--muted); }
-    .dnav button:hover { color: #fff; background: rgba(255,255,255,.08); }
-    .top.solid .dnav button:hover { color: var(--text); background: var(--surface); }
-    .dnav button.on { color: #fff; }
-    .top.solid .dnav button.on { color: var(--text); }
-    .dnav button.on::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--grad); }
     .nav { display: none !important; }
     .toast { bottom: 28px; }
     .player { left: 50%; right: auto; width: min(720px, 92vw); transform: translateX(-50%); bottom: 18px; }

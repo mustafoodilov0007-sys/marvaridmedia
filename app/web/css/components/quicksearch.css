@@ -23,3 +23,10 @@
 .qsall { padding: 12px 18px; border-top: 1px solid var(--line); text-align: center; font-weight: 700; font-size: 14px; color: var(--gold); }
 .qsall:hover { background: var(--surface-2); }
 @media (max-width: 899px) { .qsveil, .qsbox { display: none; } }
+
+/* jonli poster natijalari: kattaroq poster, tur rangi, «mashhur» yorlig'i */
+.qslabel { padding: 6px 10px 8px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.qsth { width: 52px; height: 78px; border-radius: 10px; box-shadow: 0 6px 18px color-mix(in srgb, black 40%, transparent); }
+.qsrow { gap: 14px; padding: 8px 12px 8px 8px; }
+.qsdot { flex: none; align-self: stretch; width: 3px; border-radius: 2px; background: var(--sec-movie); }
+.qsdot.serial { background: var(--sec-serial); } .qsdot.cartoon { background: var(--sec-cartoon); } .qsdot.music { background: var(--sec-music); }

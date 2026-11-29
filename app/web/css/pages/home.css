@@ -147,3 +147,7 @@
   .nav button.on::before { content: ""; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px;
     background: var(--grad); }
 
+
+/* kartochka ustida treyler ko'rinishi (kompyuter, sichqoncha 0,5 s turganda) */
+.poster > .hv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s ease; border-radius: inherit; }
+.poster > .hv.on { opacity: 1; }

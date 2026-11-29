@@ -1,0 +1,54 @@
+/* ═════ 🎭 Bo'lim hero'lari (.sh) — har bo'lim o'z rangi va xarakteri bilan ═════
+   Rang: body[data-sec] emas, hero'ning o'z data-cat atributi (--sec-* tokenlari). Bezak — faqat CSS, harakatsiz. */
+.sec-page { padding-top: calc(72px + var(--tgtop, 0px)); }
+.sh { --c: var(--sec-home); position: relative; isolation: isolate; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  min-height: 190px; margin: 0 0 18px; padding: 22px 20px; border-radius: 26px; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, var(--surface)), var(--surface) 72%);
+  border: 1px solid color-mix(in srgb, var(--c) 34%, transparent); box-shadow: 0 18px 44px color-mix(in srgb, var(--c) 14%, transparent); }
+.sh[data-cat="movie"] { --c: var(--sec-movie); } .sh[data-cat="serial"] { --c: var(--sec-serial); }
+.sh[data-cat="cartoon"] { --c: var(--sec-cartoon); } .sh[data-cat="music"] { --c: var(--sec-music); }
+.sh-text { position: relative; z-index: 2; min-width: 0; max-width: 560px; }
+.sh-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 5px 12px 5px 9px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--text); font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.sh-eyebrow svg { width: 16px; height: 16px; color: var(--c); }
+.sh h1 { margin: 0; font-size: clamp(32px, 9vw, 48px); line-height: 1.02; font-weight: 800; letter-spacing: -.03em; }
+.sh-tag { margin: 8px 0 0; font-size: 15px; font-weight: 600; color: color-mix(in srgb, var(--text) 74%, transparent); }
+.sh-count { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; color: var(--on-grad); background: var(--c); }
+.sh-count:empty { display: none; }
+:root[data-theme="light"] .sh-count { color: white; }
+
+/* poster yelpig'ichi */
+.sh-fan { position: absolute; z-index: 1; right: 14px; bottom: -34px; width: 190px; height: 190px; pointer-events: none; opacity: 0; transition: opacity var(--t3) ease; }
+.sh.has-fan .sh-fan { opacity: .9; }
+.sh-p { position: absolute; bottom: 0; width: 104px; aspect-ratio: 2 / 3; border-radius: 12px; background-size: cover; background-position: center; background-color: var(--surface-2);
+  box-shadow: 0 16px 34px color-mix(in srgb, black 55%, transparent), 0 0 0 1px color-mix(in srgb, white 12%, transparent); }
+.sh-p.p0 { right: 76px; transform: rotate(-9deg); } .sh-p.p1 { right: 36px; transform: rotate(-1deg) translateY(-8px); z-index: 1; } .sh-p.p2 { right: -4px; transform: rotate(8deg); }
+
+/* bezaklar (xarakter) */
+.sh-deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.sh[data-cat="movie"] .sh-deco {       /* plyonka teshiklari */
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 40%, transparent) 0 10px, transparent 10px 24px) 0 10px / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 40%, transparent) 0 10px, transparent 10px 24px) 6px calc(100% - 10px) / 100% 8px no-repeat; }
+.sh[data-cat="serial"] .sh-deco {      /* qism chiziqlari */
+  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--c) 16%, transparent) 0 2px, transparent 2px 14px); mask-image: linear-gradient(90deg, transparent 30%, black); -webkit-mask-image: linear-gradient(90deg, transparent 30%, black); }
+.sh[data-cat="cartoon"] .sh-deco {     /* pufakchalar */
+  background: radial-gradient(circle at 88% 22%, color-mix(in srgb, var(--c) 34%, transparent) 0 26px, transparent 27px),
+    radial-gradient(circle at 70% 78%, color-mix(in srgb, var(--c) 24%, transparent) 0 40px, transparent 41px),
+    radial-gradient(circle at 96% 80%, color-mix(in srgb, var(--c) 18%, transparent) 0 18px, transparent 19px); }
+.sh[data-cat="cartoon"] { border-radius: 34px; }
+.sh[data-cat="music"] .sh-deco {       /* ekvalayzer ustunlari */
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, transparent) 0 6px, transparent 6px 14px) 0 100% / 100% 46% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 20%, black); -webkit-mask-image: linear-gradient(90deg, transparent 20%, black); }
+.sh[data-cat="video"] { --c: var(--sec-home); }
+
+@media (min-width: 900px) {
+  .sec-page { padding-top: 96px; }
+  .sh { min-height: 250px; padding: 36px 44px; border-radius: 32px; }
+  .sh h1 { font-size: clamp(46px, 4.4vw, 68px); }
+  .sh-tag { font-size: 17px; }
+  .sh-fan { right: 56px; bottom: -48px; width: 330px; height: 300px; }
+  .sh-p { width: 170px; border-radius: 16px; }
+  .sh-p.p0 { right: 130px; } .sh-p.p1 { right: 62px; } .sh-p.p2 { right: -6px; }
+}
+@media (max-width: 899px) { .sh-fan { opacity: 0; } .sh.has-fan .sh-fan { opacity: .55; } .sh-text { max-width: 70%; } }
+@media (prefers-reduced-motion: reduce) { .sh-fan { transition: none; } }

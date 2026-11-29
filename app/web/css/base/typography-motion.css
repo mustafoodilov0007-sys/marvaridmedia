@@ -121,14 +121,9 @@
   @media (min-width: 900px) and (max-width: 1499px) {
     #bSearch { width: 40px; padding: 0; justify-content: center; }
     #bSearch .slabel { display: none; }
-    .dnav { margin-left: 16px; }
-    .dnav button { padding: 9px 10px; }
   }
   @media (min-width: 900px) and (max-width: 1099px) {
     .word { display: none; }          /* joy yetmaydi: faqat belgi */
-    .dnav { margin-left: 8px; gap: 0; }
-    .dnav button { padding: 8px 8px; font-size: 13px; }
-    .dnav button.on::after { left: 8px; right: 8px; }
     .top { gap: 5px; }
   }
 
