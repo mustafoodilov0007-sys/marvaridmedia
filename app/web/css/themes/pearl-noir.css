@@ -32,15 +32,6 @@ body:is([data-sec="movie"], [data-sec="serial"], [data-sec="cartoon"], [data-sec
   .nav .navind { top: auto; bottom: 4px; height: 3px; border-radius: 3px; background: var(--sec);
     box-shadow: 0 0 10px color-mix(in srgb, var(--sec) 70%, transparent); }
 
-  /* Shorts — markazda, ko'tarilgan medalyon */
-  .nav button[data-view="shorts"] svg { width: 26px; height: 26px; margin: -2px 0; translate: 0 -7px; }
-  .nav button[data-view="shorts"]::after { content: ""; position: absolute; z-index: -1; left: 50%; top: -8px; width: 44px; height: 44px;
-    margin-left: -22px; border-radius: 16px; background: linear-gradient(160deg, var(--surface-2), var(--surface));
-    border: 1px solid color-mix(in srgb, var(--sec-shorts) 28%, transparent); box-shadow: 0 8px 20px rgba(0, 0, 0, .4);
-    transition: border-color var(--t2), box-shadow var(--t2); }
-  .nav button[data-view="shorts"].on::after { border-color: var(--sec);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, .45), 0 0 16px color-mix(in srgb, var(--sec) 40%, transparent); }
-
   /* TV — jonli efir nuqtasi */
   .nav button[data-view="tv"]::after { content: ""; position: absolute; top: 9px; left: calc(50% + 8px); width: 7px; height: 7px;
     border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); animation: dockLive 1.8s ease-in-out infinite; }
@@ -58,8 +49,6 @@ body:is([data-sec="movie"], [data-sec="serial"], [data-sec="cartoon"], [data-sec
   .nav.compact { height: 48px; }
   .nav.compact button { gap: 0; }
   .nav.compact button span { max-height: 0; opacity: 0; }
-  .nav.compact button[data-view="shorts"] svg { translate: 0 -3px; }
-  .nav.compact button[data-view="shorts"]::after { top: -5px; }
   .nav.compact .navind { bottom: 3px; }
 
   /* bolalar rejimida Shorts va Musiqa yashirin: 5 ta ustun */
