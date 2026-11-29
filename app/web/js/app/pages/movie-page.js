@@ -96,7 +96,7 @@
     var sc = score(it);
     if (sc !== null) stats.appendChild(h("span", null, sc + "% yoqdi"));
     var info = h("div", "mp-info", [chips, h("h1", "mp-title", it.title), metaLine, ratingBadges(it), stats.childNodes.length ? stats : null]);
-    if (wide) info.appendChild(mpDesc(it));      // kompyuterda: tavsif va tugmalar sarlavha yonida (posterning o'ngida)
+    var mpd = mpDesc(it); if (wide && mpd) info.appendChild(mpd);      // kompyuterda: tavsif va tugmalar sarlavha yonida (posterning o'ngida)
 
     // 4) BITTA katta tugma + yordamchi tugmalar
     var primary = watchButton(it, hasSite);
