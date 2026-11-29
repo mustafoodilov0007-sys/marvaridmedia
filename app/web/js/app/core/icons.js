@@ -83,11 +83,26 @@
   var kidsMode = false;
   try { kidsMode = localStorage.getItem("kids") === "1"; } catch (e) {}
   document.body.classList.toggle("kids", kidsMode);
+  // 🔁 Deploy paytida (502/503/504) yoki tarmoq uzilganda GET so'rov 3 martagacha qayta uriniladi; POST qaytarilmaydi
+  function fetchRetry(path, opts) {
+    var get = !opts.method || String(opts.method).toUpperCase() === "GET";
+    function wait(n) { return new Promise(function (res) { setTimeout(res, 1500 * Math.pow(2, n)); }); }
+    function go(n) {
+      return fetch(path, opts).then(function (r) {
+        if (!(get && n < 3 && (r.status === 502 || r.status === 503 || r.status === 504))) return r;
+        return wait(n).then(function () { return go(n + 1); });
+      }, function (e) {
+        if (!get || n >= 3 || (e && e.name === "AbortError")) throw e;
+        return wait(n).then(function () { return go(n + 1); });
+      });
+    }
+    return go(0);
+  }
   function api(path, opts) {
     opts = opts || {};
     if (PUB && !SESSION) path = path.replace(/^\/api\//, "/pub/");
     opts.headers = Object.assign({ "X-Init-Data": initData }, SESSION ? { "X-Session": SESSION } : {}, kidsMode ? { "X-Kids": "1" } : {}, opts.headers || {});
-    return fetch(path, opts).then(function (r) {
+    return fetchRetry(path, opts).then(function (r) {
       if (r.status >= 500) reportError("Server " + r.status + " " + path.split("?")[0], "api", r.status);     // server xatosi ham egalarga xabar qilinadi
       return r.json().catch(function () { return { ok: false, reason: "error" }; });
     }).then(function (d) {
