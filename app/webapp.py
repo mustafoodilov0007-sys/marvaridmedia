@@ -625,7 +625,7 @@ def api_saved(app: App, user: dict) -> dict:
 
 
 _CLIENT_ERRS: dict = {}          # xato kaliti -> [soni, birinchi marta, oxirgi xabar vaqti, matn, qurilma]
-_ERR_NOISE = re.compile(r"ResizeObserver|Script error|Non-Error promise|Failed to fetch|Load failed|NetworkError|AbortError|"
+_ERR_NOISE = re.compile(r"ResizeObserver|Script error|Non-Error promise|Failed to fetch|Server 50[234]\b|Load failed|NetworkError|AbortError|"
                         r"The operation was aborted|cancelled|extension://|play\(\) request was interrupted|signal is aborted", re.I)
 _err_notify = [0.0, 0]           # soat boshi, shu soatda yuborilgan xabarlar soni
 
