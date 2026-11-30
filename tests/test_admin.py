@@ -402,6 +402,44 @@ class AddFlow(AdminCase):
         self.msg(1, "/status")
         self.assertIn("zaxira", self.last(1).lower())
 
+    def test_offsite_backup_put_and_failure_alert(self):
+        """BACKUP_UPLOAD_URL bo'lsa zaxira PUT bilan yuboriladi; xato bo'lsa bosh adminga bir marta xabar boradi, bot ishlayveradi."""
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        from app.handlers import admin_panel
+        got = {}
+
+        class H(BaseHTTPRequestHandler):
+            def do_PUT(self):
+                got["path"], got["auth"] = self.path, self.headers.get("Authorization")
+                got["body"] = self.rfile.read(int(self.headers["Content-Length"]))
+                self.send_response(500 if got.get("fail") else 201)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+            def log_message(self, *a):
+                pass
+        srv = HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        cfg = self.app.config
+        old = (getattr(cfg, "backup_upload_url", ""), getattr(cfg, "backup_upload_auth", ""))
+        try:
+            cfg.backup_upload_url, cfg.backup_upload_auth = f"http://127.0.0.1:{srv.server_address[1]}/zaxira", "Bearer t0k"
+            self.assertTrue(admin_panel._upload_offsite(self.app, "a.db.gz", b"DATA"))
+            self.assertEqual((got["path"], got["auth"], got["body"]), ("/zaxira/a.db.gz", "Bearer t0k", b"DATA"))
+            self.assertTrue(int(self.app.db.get_settings().get("last_offsite_backup", "0")) > 0)
+            got["fail"] = True
+            self.app.db.set_setting("offsite_fails", "0")
+            self.assertFalse(admin_panel._upload_offsite(self.app, "b.db.gz", b"DATA"))
+            self.assertFalse(admin_panel._upload_offsite(self.app, "c.db.gz", b"DATA"))
+            alerts = [a[0] for n, a, k in self.app.bot.sent if n == "sendMessage" and a and isinstance(a[0], dict) and "Tashqi zaxira yuborilmadi" in str(a[0].get("text"))]
+            self.assertEqual(len(alerts), 1)                                    # 1-urinishda xabar, 2-sida yo'q
+            cfg.backup_upload_url = ""
+            self.assertTrue(admin_panel._upload_offsite(self.app, "d.db.gz", b"X"))   # manzil yo'q — jim o'tadi
+        finally:
+            cfg.backup_upload_url, cfg.backup_upload_auth = old
+            srv.shutdown()
+
     def test_error_alert_to_owners_is_rate_limited(self):
         from app import core
         core._last_alert[0] = 0

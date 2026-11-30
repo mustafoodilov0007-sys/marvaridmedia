@@ -18,7 +18,7 @@ A11Y_JS = """() => { const out = [];
     if (!txt && !lab && !e.querySelector('img[alt]:not([alt=""])')) out.push(e.tagName.toLowerCase() + '.' + String(e.className).split(' ').slice(0, 3).join('.')); });
   return out; }"""
 ANIM_JS = "() => document.getAnimations().map(a => a.animationName || '')"
-ALLOWED_ANIM = {"", "skPulse", "spin", "ptrSpin", "eq", "epSk", "hprogT", "vin"}
+ALLOWED_ANIM = {"", "skPulse", "spin", "ptrSpin", "eq", "epSk", "hprogT", "vin", "dockIcon", "dockLive"}     # pastki menyu: faol belgi va jonli efir nuqtasi (test_assets bilan bir xil ro'yxat)
 # rasm/gradient ustidagi yoki siljuvchi tabletka ustidagi matn: fonni hisoblab bo'lmaydi
 CONTRAST_SKIP = ("hero-title", "agebadge", "div.meta", "tb-tab", "button.on", "slidepill", "w1", "w2")
 

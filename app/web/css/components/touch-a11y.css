@@ -1,0 +1,16 @@
+/* ═════ Bosish maydoni va o'qilish: oxirgi qatlam ═════
+   WCAG 2.5.8: bosiladigan element kamida 44×44 px bosish maydoniga ega bo'lsin (ko'rinish o'zgarmaydi — ko'rinmas ::after kengaytiradi).
+   Yozuv 11 px dan kichik bo'lmasin (pastki menyu, teglar, nishonlar). Rang/o'lchamlar tokenlardan: --fs-xs = 11px. */
+.qb, .rbtn, .tb-go, .more { position: relative; }
+.qb::after, .rbtn::after, .tb-go::after, .more::after { content: ""; position: absolute; inset: -6px; }
+.rbtn::after { inset: -3px -2px; }
+.tb-go::after { inset: -3px 0; }
+
+.nav button { font-size: var(--fs-xs); letter-spacing: -.1px; }
+.tag, .cm-badge, .fpill .fdl, .bars u, .bars.hours em { font-size: var(--fs-xs); }
+.tag.bl, .tag.br { font-size: var(--fs-xs); }
+
+/* izohlar: «Kirish va izoh yozish» tugmasi va saralash tugmalari */
+.cm-cta .btn { min-height: 44px; justify-content: center; }
+.cm-sort { position: relative; min-height: 36px; }
+.cm-sort::after { content: ""; position: absolute; inset: -4px -2px; }

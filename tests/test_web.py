@@ -68,6 +68,12 @@ class Pages(WebCase):
         self.assertIn('property="og:image"', page)
         self.assertIn('rel="manifest"', page)
 
+    def test_hsts_only_behind_https_proxy(self):
+        _, _, h = self.web.get("/", headers={"X-Forwarded-Proto": "https"})
+        self.assertIn("max-age=", h.get("Strict-Transport-Security", ""))
+        _, _, h2 = self.web.get("/")
+        self.assertNotIn("Strict-Transport-Security", h2)                 # oddiy HTTP (mahalliy) — brauzer HTTPS'ga qulflanib qolmasin
+
     def test_collection_pages_for_search_engines(self):
         db = self.app.db
         cid = db.add_collection("Marvel to'plami")

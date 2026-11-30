@@ -33,8 +33,8 @@ So'ng Telegram'da botga **/start** yozing — siz admin bo'lganingiz uchun menyu
 > ⚠️ Kompyuterda ishga tushirilsa, bot faqat kompyuter yoniq va oyna ochiq paytda ishlaydi.
 > 24/7 ishlashi uchun serverga joylang (pastda yo'riqnoma bor).
 
-Barcha sozlamalar **`.env`** faylida allaqachon yozilgan: token, adminlar
-(`.env` dagi `ADMINS` ro'yxati), majburiy kanal va karta raqami.
+Sozlamalar **`.env`** faylida (namuna: `.env.example`): token, adminlar (`ADMINS`), majburiy kanal va karta raqami.
+`.env` GitHub'ga yuklanmaydi (`.gitignore`); Railway'da shu qiymatlar **Variables** bo'limiga yoziladi.
 **`.env` faylini hech kimga bermang** — unda bot tokeni bor. Token begona qo'lga tushsa:
 @BotFather → `/revoke` → yangi tokenni `.env` dagi `BOT_TOKEN` ga yozing.
 
@@ -345,7 +345,13 @@ data/             — baza va loglar (avtomatik yaratiladi)
 
 **SEO:** sayt `/sitemap.xml` va `/robots.txt` beradi, har bir kino `/kino/<kod>-<nom>` manzilida. Google Search Console'ga saytni qo'shib, `/sitemap.xml` ni yuboring.
 
-**Testlar:** `python -m unittest discover -s tests -t .` (GitHub har yuborilganda o'zi ishga tushiradi).
+**Testlar:** `python -m unittest discover -s tests -t .` (GitHub har yuborilganda o'zi ishga tushiradi: bot, sayt, JavaScript sintaksisi
+va — Playwright bilan — skrinshot/kontrast/gorizontal siljish testlari).
+
+**Zaxira:** baza har 24 soatda butunlik tekshiruvidan (`integrity_check`) o'tib, (1) adminlarga Telegram orqali, (2) serverdagi
+`data/backups/` ga (oxirgi 7 ta) yuboriladi. **Tashqi ombor** uchun `.env` ga `BACKUP_UPLOAD_URL` (va kerak bo'lsa `BACKUP_UPLOAD_AUTH`)
+yozing — zaxira shu manzilga ham `PUT` qilinadi; xato bo'lsa bosh adminlarga xabar boradi. Volume buzilsa ham nusxa saqlanadi.
+**Xavfsizlik:** HTTPS ortida sayt `Strict-Transport-Security` sarlavhasini beradi.
 
 ## Sayt tili (uz / ru / en)
 Profil → «Interfeys tili» (yoki kirish sahifasi) orqali O'zbek / Русский / English tanlanadi; tanlov `localStorage.lang` da saqlanadi.

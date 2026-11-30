@@ -12,14 +12,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Avtomatik testlar (bot, sayt, baza)
+      - name: Playwright (skrinshot, kontrast va gorizontal siljish testlari uchun)
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Avtomatik testlar (bot, sayt, baza, dizayn)
         run: python -W ignore::ResourceWarning -m unittest discover -s tests -t . -v
-      - name: Sayt JavaScript sintaksisini tekshirish
+      - name: Sayt JavaScript sintaksisi (barcha papkalar, _order.txt tartibida)
         run: |
           python - <<'PY'
           from pathlib import Path
-          web = Path("app/web")
-          Path("/tmp/app.js").write_text("\n".join(f.read_text(encoding="utf-8") for f in sorted((web / "js" / "app").glob("*.js"))), encoding="utf-8")
+          from app.static import web_asset
+          Path("/tmp/app.js").write_bytes(web_asset("app.js")[0])
+          Path("/tmp/i18n.js").write_bytes(web_asset("i18n.js")[0])
           PY
           node --check /tmp/app.js
-          node --check app/web/js/i18n.js
+          node --check /tmp/i18n.js

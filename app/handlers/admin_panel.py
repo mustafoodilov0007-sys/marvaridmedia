@@ -348,6 +348,39 @@ def _keep_local(db, data: bytes, keep: int = 7) -> None:
         log.warning("Mahalliy zaxirani saqlab bo'lmadi", exc_info=True)
 
 
+def _upload_offsite(app, name: str, data: bytes) -> bool:
+    """Zaxirani tashqi omborga (BACKUP_UPLOAD_URL) HTTP PUT bilan yuboradi. Manzil yo'q bo'lsa — hech narsa qilmaydi.
+    Muvaffaqiyatsizlik bot ishini to'xtatmaydi: log yoziladi va birinchi marta adminlarga xabar beriladi. Manzilda {name} bo'lsa fayl nomi qo'yiladi."""
+    url = getattr(app.config, "backup_upload_url", "")
+    if not url:
+        return True
+    import urllib.request
+    target = url.replace("{name}", name) if "{name}" in url else url.rstrip("/") + "/" + name
+    req = urllib.request.Request(target, data=data, method="PUT", headers={"Content-Type": "application/gzip"})
+    if getattr(app.config, "backup_upload_auth", ""):
+        req.add_header("Authorization", app.config.backup_upload_auth)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            ok = 200 <= r.status < 300
+    except Exception as exc:  # noqa: BLE001
+        ok, why = False, str(exc)[:160]
+    else:
+        why = f"HTTP {r.status}"
+    fails = int(app.db.get_settings().get("offsite_fails", "0") or 0)
+    if ok:
+        app.db.set_setting("offsite_fails", "0")
+        app.db.set_setting("last_offsite_backup", str(int(time.time())))
+        return True
+    app.db.set_setting("offsite_fails", str(fails + 1))
+    log.warning("Tashqi zaxira yuborilmadi: %s", why)
+    if fails + 1 in (1, 3, 7):
+        for uid in app.config.owners:
+            app.bot.safe("sendMessage", {"chat_id": uid, "parse_mode": "HTML",
+                                         "text": f"⚠️ <b>Tashqi zaxira yuborilmadi</b> ({fails + 1}-urinish)\n<code>{esc(why)}</code>\n\n"
+                                                 "BACKUP_UPLOAD_URL va BACKUP_UPLOAD_AUTH ni tekshiring."})
+    return False
+
+
 @router.task
 def _auto_backup(app) -> None:
     """Har 24 soatda bazaning nusxasini bosh adminlarga o'zi yuboradi (server o'chib qolsa ham ma'lumot saqlansin)."""
@@ -396,6 +429,7 @@ def _auto_backup(app) -> None:
         db.set_setting("backup_fails", "0")
         data = gzip.compress(data, 6)
         _keep_local(db, data)
+        _upload_offsite(app, f"marvarid_avto_{time.strftime('%Y%m%d_%H%M')}.db.gz", data)
         if len(data) > 49 * 1024 * 1024:
             for uid in app.config.owners:
                 app.bot.safe("sendMessage", {"chat_id": uid, "parse_mode": "HTML",

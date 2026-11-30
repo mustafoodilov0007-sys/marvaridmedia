@@ -2136,6 +2136,8 @@ def make_handler(app: App):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
             self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
+            if self.headers.get("X-Forwarded-Proto", "").split(",")[0].strip() == "https":      # Railway/nginx ortida: brauzer HTTPS'ni eslab qoladi
+                self.send_header("Strict-Transport-Security", "max-age=31536000")
             if ctype.startswith("text/html"):
                 self.send_header("Content-Security-Policy", csp_for(app))
             for k, v in (extra or {}).items():

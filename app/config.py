@@ -52,6 +52,9 @@ class Config:
             logging.getLogger("config").warning("GOOGLE_CLIENT_ID noto'g'ri: «….apps.googleusercontent.com» bilan tugashi kerak — Google tugmasi o'chirildi")
             gid = ""
         self.google_client_id = gid
+        # 💾 tashqi zaxira (ixtiyoriy): har kunlik zaxira shu manzilga HTTP PUT bilan yuboriladi (S3 presigned URL, WebDAV, Nextcloud ...)
+        self.backup_upload_url = os.getenv("BACKUP_UPLOAD_URL", "").strip()
+        self.backup_upload_auth = os.getenv("BACKUP_UPLOAD_AUTH", "").strip()     # masalan «Bearer ...» yoki «Basic ...» (Authorization sarlavhasi)
         ads = os.getenv("YANDEX_ADS_ID", "20369723").strip()                # Yandex avto-joylashtirish (bo'sh yoki «off» — o'chiq)
         self.yandex_ads_id = ads if ads.isdigit() else ""
         self.tmdb_key = os.getenv("TMDB_API_KEY", "").strip()

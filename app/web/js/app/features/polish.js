@@ -6,7 +6,7 @@
       var n = Date.now(); if (n - lastHap < 45) return; lastHap = n;
       try {
         if (tg && tg.HapticFeedback) { origHaptic(kind); return; }
-        if (navigator.vibrate && !reduce && !IOS) navigator.vibrate(kind === "medium" ? 14 : 7);
+        if (navigator.vibrate && !reduce && !IOS && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(kind === "medium" ? 14 : 7);
       } catch (e) {}
     };
     var TAPS = "button, .card, .crow, .tab, .chip, .gchip, .nav button, a.card";

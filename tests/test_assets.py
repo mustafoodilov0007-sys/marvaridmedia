@@ -92,5 +92,25 @@ class DesignRuleTests(unittest.TestCase):
         self.assertEqual(extra, set(), "yangi animatsiya qo'shishdan oldin motion/motion.css dagi qoidalarni ko'ring")
 
 
+    def test_js_bundle_has_valid_syntax(self):
+        """Yig'ilgan app.js va i18n.js sintaksisi (node --check). CI'da ham, kompyuterda ham: papkalardagi 30 ta fayl tekshiriladi."""
+        import shutil
+        import subprocess
+        import tempfile
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node o'rnatilmagan")
+        for name in ("app.js", "i18n.js"):
+            body = web_asset(name)[0]
+            with tempfile.NamedTemporaryFile("wb", suffix=".js", delete=False) as t:
+                t.write(body)
+            r = subprocess.run([node, "--check", t.name], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, f"{name}: {r.stderr[:400]}")
+
+    def test_touch_layer_is_last(self):
+        """touch-a11y.css eng oxirida turishi shart: u bosish maydoni va eng kichik yozuv o'lchamini boshqa qatlamlardan keyin belgilaydi."""
+        self.assertEqual(manifest(CSS)[-1].name, "touch-a11y.css")
+
+
 if __name__ == "__main__":
     unittest.main()
